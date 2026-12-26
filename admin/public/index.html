@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kota Swaad — Admin Operations & Payments Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0F1115;
+      --card-bg: #181B20;
+      --card-border: #282D37;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --accent: #E8B84B;
+      --maroon: #801C24;
+      --maroon-light: #A52A36;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --info: #3B82F6;
+      --purple: #8B5CF6;
+      --danger: #EF4444;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-disp: 'Fraunces', serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .disp { font-family: var(--font-disp); }
+
+    input, select, button { font-family: inherit; }
+    input:focus, select:focus, button:focus { outline: none; }
+
+    /* Auth View */
+    #auth-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at top center, rgba(128, 28, 36, 0.25) 0%, rgba(15, 17, 21, 1) 70%);
+    }
+    .auth-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .auth-brand { text-align: center; margin-bottom: 24px; }
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(232, 184, 75, 0.1);
+      border: 1px solid rgba(232, 184, 75, 0.25);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    .auth-title { font-size: 26px; color: #FFF; font-weight: 700; }
+    .auth-sub { color: var(--text-muted); font-size: 13.5px; margin-top: 4px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: #D1D5DB; margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap svg { position: absolute; left: 14px; color: #6B7280; pointer-events: none; }
+    .form-input {
+      width: 100%;
+      background: #111317;
+      border: 1px solid #323846;
+      border-radius: 8px;
+      padding: 11px 14px 11px 40px;
+      color: #FFF;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(232, 184, 75, 0.15);
+    }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #9CA3AF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+    }
+    .toggle-pass:hover { color: #FFF; }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-light) 100%);
+      color: #FFF;
+      border: 1px solid rgba(232, 184, 75, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 4px 16px rgba(165, 42, 54, 0.4); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .alert-box {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #FCA5A5;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    /* Dashboard Layout */
+    #dashboard-view { display: none; min-height: 100vh; flex-direction: column; }
+
+    /* Top Bar */
+    .topbar {
+      background: #14171D;
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 14px; }
+    .topbar-info h1 {
+      font-size: 17.5px;
+      font-weight: 700;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      display: inline-block;
+    }
+    .topbar-sub { font-size: 11.5px; color: var(--text-muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn-action {
+      background: #1F242D;
+      border: 1px solid #353C4A;
+      color: #E5E7EB;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-action:hover { background: #282F3B; color: #FFF; border-color: #4A5468; }
+    .btn-logout { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); color: #F87171; }
+    .btn-logout:hover { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); color: #FFF; }
+
+    /* Main Container */
+    .main-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 24px 60px;
+      width: 100%;
+    }
+
+    /* Section Switcher Tabs */
+    .nav-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1.5px solid var(--card-border);
+      padding-bottom: 14px;
+    }
+    .tab-btn {
+      background: #15181E;
+      border: 1px solid #2B323E;
+      color: #9CA3AF;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { background: #1E232B; color: #FFF; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-light) 100%);
+      color: #FFF;
+      border-color: rgba(232, 184, 75, 0.4);
+      box-shadow: 0 4px 16px rgba(128, 28, 36, 0.3);
+    }
+    .tab-badge {
+      background: rgba(0,0,0,0.3);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+    }
+    .stat-card.rev::after { background: var(--accent); }
+    .stat-card.active::after { background: var(--info); }
+    .stat-card.disp::after { background: var(--purple); }
+    .stat-card.deliv::after { background: var(--success); }
+    .stat-card.today::after { background: #EC4899; }
+    .stat-card.green::after { background: var(--success); }
+    .stat-card.amber::after { background: var(--warning); }
+
+    .stat-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .stat-val { font-size: 26px; font-weight: 800; color: #FFF; }
+    .stat-sub { font-size: 12px; color: #9CA3AF; margin-top: 4px; }
+
+    /* Controls Bar */
+    .controls-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #111317;
+      border: 1px solid #323846;
+      border-radius: 8px;
+      padding: 8px 14px;
+      gap: 10px;
+      flex: 1;
+      min-width: 260px;
+      max-width: 440px;
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      color: #FFF;
+      font-size: 13.5px;
+      width: 100%;
+    }
+    .filter-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: #1F242D;
+      border: 1px solid #353C4A;
+      color: #D1D5DB;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill:hover { background: #282F3B; color: #FFF; }
+    .pill.active { background: var(--accent); color: #111; border-color: var(--accent); }
+
+    /* Orders List */
+    .orders-wrapper { display: flex; flex-direction: column; gap: 16px; }
+
+    .order-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 22px;
+      transition: all 0.2s;
+    }
+    .order-card:hover {
+      border-color: #3F4756;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    .order-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #232832;
+    }
+    .order-id-group { display: flex; align-items: center; gap: 10px; }
+    .order-id { font-size: 18px; font-weight: 800; color: var(--accent); letter-spacing: 0.04em; }
+    .btn-copy { background: none; border: none; color: #9CA3AF; cursor: pointer; padding: 2px; display: flex; align-items: center; }
+    .btn-copy:hover { color: #FFF; }
+
+    /* Status Badges */
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-received { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); color: #FBBF24; }
+    .status-preparing { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.35); color: #60A5FA; }
+    .status-dispatched { background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.35); color: #A78BFA; }
+    .status-delivered { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #34D399; }
+    .status-cancelled { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #F87171; }
+
+    .order-date { color: var(--text-muted); font-size: 13px; }
+    .order-actions { display: flex; align-items: center; gap: 10px; }
+
+    .select-status {
+      background: #111317;
+      border: 1px solid #353C4A;
+      color: #FFF;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .select-status:focus { border-color: var(--accent); }
+
+    .btn-step {
+      background: #1F242D;
+      border: 1px solid #3B82F6;
+      color: #93C5FD;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-step:hover { background: #2563EB; color: #FFF; }
+
+    .order-body {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      font-size: 13.5px;
+    }
+
+    .box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .cust-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: #D1D5DB; }
+    .cust-row a { color: #60A5FA; text-decoration: none; }
+    .cust-row a:hover { text-decoration: underline; }
+
+    .btn-wa {
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid rgba(37, 211, 102, 0.3);
+      color: #4ADE80;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-wa:hover { background: #25D366; color: #000; }
+
+    .address-card {
+      background: #111317;
+      border: 1px solid #232832;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      color: #9CA3AF;
+      line-height: 1.5;
+    }
+
+    .payment-card-box {
+      background: #111317;
+      border: 1px solid #282D37;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-top: 4px;
+    }
+
+    .items-table { width: 100%; border-collapse: collapse; }
+    .items-table td { padding: 5px 0; border-bottom: 1px dashed #232832; }
+    .items-table tr:last-child td { border-bottom: none; }
+
+    .order-footer-bar {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #232832;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .totals-breakdown { display: flex; align-items: center; gap: 16px; font-size: 13px; }
+    .grand-total { font-size: 19px; font-weight: 800; color: #FFF; }
+
+    /* Payments Ledger Table */
+    .ledger-table-wrap {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+    .ledger-table th {
+      background: #14171D;
+      padding: 14px 16px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid #282D37;
+    }
+    .ledger-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #20252F;
+      color: #D1D5DB;
+    }
+    .ledger-table tr:last-child td { border-bottom: none; }
+    .ledger-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge-method {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .method-upi { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #34D399; }
+    .method-card { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.35); color: #60A5FA; }
+    .method-netbanking { background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.35); color: #C084FC; }
+    .method-cod { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); color: #FBBF24; }
+
+    .empty-state {
+      background: var(--card-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: 10px;
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* Print & Receipt Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-card {
+      background: #FFF;
+      color: #111;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 8px;
+      padding: 30px;
+      max-height: 90vh;
+      overflow-y: auto;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; }
+      .no-print { display: none !important; }
+    }
+
+    .spin { animation: spin 1s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== AUTH VIEW ==================== -->
+  <div id="auth-view">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="/logo.png" alt="Kota Swaad" style="height: 76px; width: auto; margin-bottom: 12px; display: inline-block;">
+        <br>
+        <div class="auth-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Secure Admin Portal
+        </div>
+        <h2 class="disp auth-title">Kota Swaad Admin</h2>
+        <p class="auth-sub">Manage orders, payments ledger, fulfillment & dispatch.</p>
+      </div>
+
+      <div id="auth-alert" class="alert-box"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-id">Admin ID / Username</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input class="form-input" id="login-id" type="text" placeholder="e.g. admin" required autocomplete="username" value="admin">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Master Password</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input class="form-input" id="login-password" type="password" placeholder="Enter password" required autocomplete="current-password">
+            <button type="button" class="toggle-pass" id="btn-toggle-pass" title="Show/Hide Password">
+              <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-login" class="btn-primary" style="margin-top: 10px;">
+          <span>Sign In to Operations</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD VIEW ==================== -->
+  <div id="dashboard-view">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="/logo.png" alt="Kota Swaad Logo" style="height: 52px; width: auto; border-radius: 6px; display: block;">
+        <div class="topbar-info">
+          <h1>Kota Swaad Operations <span class="pulse-dot" title="Live Database Connected"></span></h1>
+          <div class="topbar-sub">Order Dispatch & Payments Ledger · Port 4001</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-sound-toggle" class="btn-action" title="Toggle audio chime on new orders">
+          <span id="sound-icon">🔔</span> <span id="sound-status">Sound: ON</span>
+        </button>
+
+        <button id="btn-refresh" class="btn-action">
+          <svg id="refresh-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Refresh (<span id="countdown">15</span>s)</span>
+        </button>
+
+        <div style="display: flex; align-items: center; gap: 8px; margin-left: 8px;">
+          <span style="font-size: 13px; color: #9CA3AF; font-weight: 600;" id="user-badge">admin</span>
+          <button id="btn-logout" class="btn-action btn-logout">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Section Switcher Tabs -->
+      <div class="nav-tabs-bar">
+        <button id="nav-btn-orders" class="tab-btn active" onclick="switchNavSection('orders')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <span>Orders Management</span>
+          <span class="tab-badge" id="badge-orders-count">0</span>
+        </button>
+
+        <button id="nav-btn-payments" class="tab-btn" onclick="switchNavSection('payments')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Payments Ledger & Records</span>
+          <span class="tab-badge" id="badge-payments-amount">₹0</span>
+        </button>
+      </div>
+
+      <!-- ==================== ORDERS SECTION ==================== -->
+      <section id="section-orders">
+        <!-- KPI Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-val" id="stat-total-orders">0</div>
+            <div class="stat-sub">Lifetime orders placed</div>
+          </div>
+
+          <div class="stat-card rev">
+            <div class="stat-label">Total Volume</div>
+            <div class="stat-val" id="stat-total-revenue" style="color: var(--accent);">₹0</div>
+            <div class="stat-sub">Gross sales volume</div>
+          </div>
+
+          <div class="stat-card active">
+            <div class="stat-label">Kitchen Active</div>
+            <div class="stat-val" id="stat-active-orders" style="color: #60A5FA;">0</div>
+            <div class="stat-sub">Received & preparing</div>
+          </div>
+
+          <div class="stat-card disp">
+            <div class="stat-label">In Transit</div>
+            <div class="stat-val" id="stat-dispatched-orders" style="color: #C084FC;">0</div>
+            <div class="stat-sub">Dispatched / on road</div>
+          </div>
+
+          <div class="stat-card deliv">
+            <div class="stat-label">Delivered</div>
+            <div class="stat-val" id="stat-delivered-orders" style="color: #34D399;">0</div>
+            <div class="stat-sub">Successfully fulfilled</div>
+          </div>
+
+          <div class="stat-card today">
+            <div class="stat-label">Today's Sales</div>
+            <div class="stat-val" id="stat-today-revenue" style="color: #F472B6;">₹0</div>
+            <div class="stat-sub"><span id="stat-today-orders">0</span> orders today</div>
+          </div>
+        </div>
+
+        <!-- Controls & Filter Bar -->
+        <div class="controls-bar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="search-input" placeholder="Search order ID, customer name, mobile, item…">
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="filter-pills">
+              <button class="pill active" data-filter="all">All Orders (<span id="count-all">0</span>)</button>
+              <button class="pill" data-filter="received">Received (<span id="count-received">0</span>)</button>
+              <button class="pill" data-filter="preparing">Preparing (<span id="count-preparing">0</span>)</button>
+              <button class="pill" data-filter="dispatched">Dispatched (<span id="count-dispatched">0</span>)</button>
+              <button class="pill" data-filter="delivered">Delivered (<span id="count-delivered">0</span>)</button>
+              <button class="pill" data-filter="cancelled">Cancelled (<span id="count-cancelled">0</span>)</button>
+            </div>
+
+            <a id="btn-export-orders" href="/api/orders/export" class="btn-action" download style="text-decoration:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export Orders</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Orders Feed -->
+        <div class="orders-wrapper" id="orders-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== PAYMENTS LEDGER SECTION ==================== -->
+      <section id="section-payments" style="display: none;">
+        <!-- Payments KPI Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card rev">
+            <div class="stat-label">Total Payments Received</div>
+            <div class="stat-val" id="stat-pay-total" style="color: var(--accent);">₹0</div>
+            <div class="stat-sub">All online & collected cash</div>
+          </div>
+
+          <div class="stat-card green">
+            <div class="stat-label">Online Gateway (Razorpay)</div>
+            <div class="stat-val" id="stat-pay-online" style="color: #34D399;">₹0</div>
+            <div class="stat-sub"><span id="stat-pay-online-count">0</span> verified transactions</div>
+          </div>
+
+          <div class="stat-card amber">
+            <div class="stat-label">COD Collected / Advance</div>
+            <div class="stat-val" id="stat-pay-cod-collected" style="color: #FBBF24;">₹0</div>
+            <div class="stat-sub"><span id="stat-pay-cod-count">0</span> COD orders</div>
+          </div>
+
+          <div class="stat-card disp">
+            <div class="stat-label">COD Outstanding Due</div>
+            <div class="stat-val" id="stat-pay-cod-due" style="color: #C084FC;">₹0</div>
+            <div class="stat-sub">Payable on parcel delivery</div>
+          </div>
+        </div>
+
+        <!-- Payments Filter & Search Controls -->
+        <div class="controls-bar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="pay-search-input" placeholder="Search Payment ID, Order ID, customer, UPI VPA…">
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="filter-pills">
+              <button class="pill active" data-pay-provider="all">All Channels</button>
+              <button class="pill" data-pay-provider="razorpay">⚡ Razorpay Online</button>
+              <button class="pill" data-pay-provider="cod">💵 Cash on Delivery</button>
+            </div>
+
+            <a id="btn-export-payments" href="/api/payments/export" class="btn-action" download style="text-decoration:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export Payments Ledger CSV</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Payments Ledger Table -->
+        <div class="ledger-table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Payment / Transaction ID</th>
+                <th>Order ID</th>
+                <th>Date & Time</th>
+                <th>Customer Info</th>
+                <th>Channel & Method</th>
+                <th style="text-align: right;">Amount</th>
+                <th style="text-align: center;">Status</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="payments-table-body">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== PRINT PACKING SLIP MODAL ==================== -->
+  <div id="print-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div id="print-area">
+        <!-- Injected dynamically -->
+      </div>
+      <div class="no-print" style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+        <button onclick="closePrintModal()" style="padding: 8px 16px; border: 1px solid #CCC; background: #EEE; border-radius: 6px; cursor: pointer; font-weight: 600;">Close</button>
+        <button onclick="window.print()" style="padding: 8px 18px; border: none; background: #801C24; color: #FFF; border-radius: 6px; cursor: pointer; font-weight: 700;">Print Slip 🖨️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAYMENT RECEIPT MODAL ==================== -->
+  <div id="receipt-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 540px;">
+      <div id="receipt-area">
+        <!-- Injected dynamically -->
+      </div>
+      <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+        <button onclick="closeReceiptModal()" style="padding: 8px 16px; border: 1px solid #CCC; background: #EEE; border-radius: 6px; cursor: pointer; font-weight: 600;">Close</button>
+        <button onclick="printReceipt()" style="padding: 8px 18px; border: none; background: #1F5C63; color: #FFF; border-radius: 6px; cursor: pointer; font-weight: 700;">Print Receipt 🧾</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Chime Generator -->
+  <script>
+    function playOrderChime() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.45);
+      } catch (e) {
+        console.warn("Audio chime prevented", e);
+      }
+    }
+  </script>
+
+  <!-- Main Dashboard Script -->
+  <script>
+    let activeSection = "orders"; // "orders" or "payments"
+    let currentOrders = [];
+    let currentPayments = [];
+    let activeFilter = "all";
+    let activePayProvider = "all";
+    let searchQuery = "";
+    let paySearchQuery = "";
+    let countdownSec = 15;
+    let refreshInterval = null;
+    let soundEnabled = true;
+    let knownOrderIds = new Set();
+    let initialLoadDone = false;
+
+    // Elements
+    const authView = document.getElementById("auth-view");
+    const dashboardView = document.getElementById("dashboard-view");
+    const loginForm = document.getElementById("login-form");
+    const loginId = document.getElementById("login-id");
+    const loginPassword = document.getElementById("login-password");
+    const authAlert = document.getElementById("auth-alert");
+    const btnLogin = document.getElementById("btn-login");
+    const btnTogglePass = document.getElementById("btn-toggle-pass");
+    const ordersContainer = document.getElementById("orders-container");
+    const paymentsTableBody = document.getElementById("payments-table-body");
+    const searchInput = document.getElementById("search-input");
+    const paySearchInput = document.getElementById("pay-search-input");
+    const btnRefresh = document.getElementById("btn-refresh");
+    const btnLogout = document.getElementById("btn-logout");
+    const countdownEl = document.getElementById("countdown");
+    const btnSoundToggle = document.getElementById("btn-sound-toggle");
+    const soundStatus = document.getElementById("sound-status");
+    const soundIcon = document.getElementById("sound-icon");
+
+    // Toggle Password visibility
+    btnTogglePass.addEventListener("click", () => {
+      const type = loginPassword.getAttribute("type") === "password" ? "text" : "password";
+      loginPassword.setAttribute("type", type);
+    });
+
+    // Sound toggle
+    btnSoundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundStatus.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+      soundIcon.textContent = soundEnabled ? "🔔" : "🔕";
+      if (soundEnabled) playOrderChime();
+    });
+
+    // View Switching: Orders vs Payments
+    function switchNavSection(section) {
+      activeSection = section;
+      const ordersSec = document.getElementById("section-orders");
+      const paymentsSec = document.getElementById("section-payments");
+      const btnOrders = document.getElementById("nav-btn-orders");
+      const btnPayments = document.getElementById("nav-btn-payments");
+
+      if (section === "orders") {
+        ordersSec.style.display = "block";
+        paymentsSec.style.display = "none";
+        btnOrders.classList.add("active");
+        btnPayments.classList.remove("active");
+      } else {
+        ordersSec.style.display = "none";
+        paymentsSec.style.display = "block";
+        btnOrders.classList.remove("active");
+        btnPayments.classList.add("active");
+        renderPayments();
+      }
+    }
+
+    // Authentication Check on Startup
+    async function checkAuth() {
+      try {
+        const res = await fetch("/api/me");
+        const data = await res.json();
+        if (data.authenticated) {
+          showDashboard(data.username);
+        } else {
+          showLogin();
+        }
+      } catch (err) {
+        showLogin();
+      }
+    }
+
+    function showLogin() {
+      authView.style.display = "flex";
+      dashboardView.style.display = "none";
+      clearInterval(refreshInterval);
+    }
+
+    function showDashboard(username) {
+      authView.style.display = "none";
+      dashboardView.style.display = "flex";
+      document.getElementById("user-badge").textContent = username || "admin";
+      fetchData();
+      startAutoRefresh();
+    }
+
+    // Login Form Submit
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authAlert.style.display = "none";
+      btnLogin.disabled = true;
+      btnLogin.innerHTML = `<span>Verifying…</span>`;
+
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: loginId.value.trim(),
+            password: loginPassword.value.trim(),
+          }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Login failed. Check your ID and password.");
+
+        loginPassword.value = "";
+        showDashboard(data.user?.username);
+      } catch (err) {
+        authAlert.textContent = err.message;
+        authAlert.style.display = "block";
+      } finally {
+        btnLogin.disabled = false;
+        btnLogin.innerHTML = `<span>Sign In to Operations</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`;
+      }
+    });
+
+    // Logout
+    btnLogout.addEventListener("click", async () => {
+      try { await fetch("/api/logout", { method: "POST" }); } catch {}
+      showLogin();
+    });
+
+    // Auto Refresh
+    function startAutoRefresh() {
+      clearInterval(refreshInterval);
+      countdownSec = 15;
+      countdownEl.textContent = countdownSec;
+
+      refreshInterval = setInterval(() => {
+        countdownSec -= 1;
+        if (countdownSec <= 0) {
+          countdownSec = 15;
+          fetchData(true);
+        }
+        countdownEl.textContent = countdownSec;
+      }, 1000);
+    }
+
+    btnRefresh.addEventListener("click", () => {
+      fetchData();
+      countdownSec = 15;
+      countdownEl.textContent = countdownSec;
+    });
+
+    // Fetch Stats, Orders & Payments
+    async function fetchData(isBackground = false) {
+      if (!isBackground) {
+        document.getElementById("refresh-svg").classList.add("spin");
+      }
+
+      try {
+        const [statsRes, ordersRes, paymentsRes] = await Promise.all([
+          fetch("/api/stats"),
+          fetch("/api/orders"),
+          fetch("/api/payments"),
+        ]);
+
+        if (statsRes.status === 401 || ordersRes.status === 401 || paymentsRes.status === 401) {
+          showLogin();
+          return;
+        }
+
+        const stats = await statsRes.json();
+        const ordersData = await ordersRes.json();
+        const paymentsData = await paymentsRes.json();
+
+        updateStats(stats);
+
+        const newOrders = ordersData.orders || [];
+        if (initialLoadDone && soundEnabled) {
+          const hasNew = newOrders.some(o => !knownOrderIds.has(o.id));
+          if (hasNew) playOrderChime();
+        }
+
+        knownOrderIds = new Set(newOrders.map(o => o.id));
+        initialLoadDone = true;
+
+        currentOrders = newOrders;
+        currentPayments = paymentsData.payments || [];
+
+        document.getElementById("badge-orders-count").textContent = currentOrders.length;
+        document.getElementById("badge-payments-amount").textContent = "₹" + (stats.onlineRevenue || 0).toLocaleString("en-IN");
+
+        renderOrders();
+        renderPayments();
+      } catch (err) {
+        console.error("Failed to load dashboard data:", err);
+      } finally {
+        document.getElementById("refresh-svg").classList.remove("spin");
+      }
+    }
+
+    // Update Stats Display
+    function updateStats(stats) {
+      // Orders stats
+      document.getElementById("stat-total-orders").textContent = (stats.totalOrders || 0).toLocaleString("en-IN");
+      document.getElementById("stat-total-revenue").textContent = "₹" + (stats.totalRevenue || 0).toLocaleString("en-IN");
+      document.getElementById("stat-today-revenue").textContent = "₹" + (stats.todayRevenue || 0).toLocaleString("en-IN");
+      document.getElementById("stat-today-orders").textContent = stats.todayOrders || 0;
+
+      const sc = stats.statusCounts || {};
+      const activeCount = (sc.received || 0) + (sc.preparing || 0);
+      document.getElementById("stat-active-orders").textContent = activeCount;
+      document.getElementById("stat-dispatched-orders").textContent = sc.dispatched || 0;
+      document.getElementById("stat-delivered-orders").textContent = sc.delivered || 0;
+
+      document.getElementById("count-all").textContent = stats.totalOrders || 0;
+      document.getElementById("count-received").textContent = sc.received || 0;
+      document.getElementById("count-preparing").textContent = sc.preparing || 0;
+      document.getElementById("count-dispatched").textContent = sc.dispatched || 0;
+      document.getElementById("count-delivered").textContent = sc.delivered || 0;
+      document.getElementById("count-cancelled").textContent = sc.cancelled || 0;
+
+      // Payments stats
+      const totalCollected = (stats.onlineRevenue || 0) + (stats.codCollected || 0);
+      document.getElementById("stat-pay-total").textContent = "₹" + totalCollected.toLocaleString("en-IN");
+      document.getElementById("stat-pay-online").textContent = "₹" + (stats.onlineRevenue || 0).toLocaleString("en-IN");
+      document.getElementById("stat-pay-online-count").textContent = stats.onlineTransactions || 0;
+      document.getElementById("stat-pay-cod-collected").textContent = "₹" + (stats.codCollected || 0).toLocaleString("en-IN");
+      document.getElementById("stat-pay-cod-count").textContent = stats.codTransactions || 0;
+
+      const dueAmount = Math.max(0, (stats.codTotal || 0) - (stats.codCollected || 0));
+      document.getElementById("stat-pay-cod-due").textContent = "₹" + dueAmount.toLocaleString("en-IN");
+    }
+
+    // Orders Filter Pills Click
+    document.querySelectorAll(".pill[data-filter]").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".pill[data-filter]").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeFilter = pill.getAttribute("data-filter");
+        renderOrders();
+      });
+    });
+
+    // Payments Filter Pills Click
+    document.querySelectorAll(".pill[data-pay-provider]").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".pill[data-pay-provider]").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        activePayProvider = pill.getAttribute("data-pay-provider");
+        renderPayments();
+      });
+    });
+
+    // Search inputs
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.toLowerCase().trim();
+      renderOrders();
+    });
+
+    paySearchInput.addEventListener("input", (e) => {
+      paySearchQuery = e.target.value.toLowerCase().trim();
+      renderPayments();
+    });
+
+    // Render Orders
+    function renderOrders() {
+      let filtered = currentOrders.filter(o => {
+        if (activeFilter !== "all" && (o.status || "received") !== activeFilter) {
+          return false;
+        }
+
+        if (searchQuery) {
+          const idMatch = String(o.id || "").toLowerCase().includes(searchQuery);
+          const nameMatch = String(o.address?.fullName || "").toLowerCase().includes(searchQuery);
+          const mobileMatch = String(o.address?.mobile || "").toLowerCase().includes(searchQuery);
+          const emailMatch = String(o.customerEmail || o.address?.email || "").toLowerCase().includes(searchQuery);
+          const cityMatch = String(o.address?.city || "").toLowerCase().includes(searchQuery);
+          const pinMatch = String(o.address?.pincode || "").toLowerCase().includes(searchQuery);
+          const itemMatch = (o.items || []).some(it => String(it.name || "").toLowerCase().includes(searchQuery) || String(it.shopName || "").toLowerCase().includes(searchQuery));
+          if (!idMatch && !nameMatch && !mobileMatch && !emailMatch && !cityMatch && !pinMatch && !itemMatch) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        ordersContainer.innerHTML = `
+          <div class="empty-state">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="1.5" style="margin-bottom:12px;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <div style="font-size:16px;font-weight:700;color:#FFF;">No orders found</div>
+            <div style="font-size:13px;margin-top:4px;">No orders match the selected filter or search term.</div>
+          </div>
+        `;
+        return;
+      }
+
+      ordersContainer.innerHTML = filtered.map(order => createOrderCardHtml(order)).join("");
+    }
+
+    // Helper: Next Status
+    function getNextStatus(curr) {
+      if (curr === "received") return "preparing";
+      if (curr === "preparing") return "dispatched";
+      if (curr === "dispatched") return "delivered";
+      return null;
+    }
+
+    function getNextStatusLabel(curr) {
+      if (curr === "received") return "👨‍🍳 Start Preparing";
+      if (curr === "preparing") return "🚚 Dispatch Order";
+      if (curr === "dispatched") return "✅ Mark Delivered";
+      return null;
+    }
+
+    // Order Card HTML (with enriched payment details)
+    function createOrderCardHtml(o) {
+      const status = o.status || "received";
+      const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString("en-IN", {
+        day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+      }) : "";
+
+      const nextStatus = getNextStatus(status);
+      const nextLabel = getNextStatusLabel(status);
+
+      const itemsHtml = (o.items || []).map(it => `
+        <tr>
+          <td style="color:#FFF;font-weight:600;">${escapeHtml(it.name)} × ${it.qty}</td>
+          <td style="color:#9CA3AF;font-size:12px;padding-left:8px;">${escapeHtml(it.shopName || "")}</td>
+          <td style="text-align:right;color:#FFF;font-weight:600;">₹${((it.price || 0) * (it.qty || 1)).toLocaleString("en-IN")}</td>
+        </tr>
+      `).join("");
+
+      const pd = o.paymentDetails || {};
+      const isCod = o.payment === "cod" || pd.provider === "cod";
+      const paymentId = pd.razorpayPaymentId || `COD_${o.id}`;
+
+      let paymentBadge = "";
+      if (isCod) {
+        const isCollected = pd.status === "collected" || o.status === "delivered";
+        paymentBadge = isCollected
+          ? `<span style="background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">✓ COD (FULL CASH COLLECTED)</span>`
+          : `<span style="background:rgba(245,158,11,0.15);color:#FBBF24;border:1px solid rgba(245,158,11,0.3);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">COD (Advance ₹${o.codAdvance || 0} / Due ₹${o.codDueOnDelivery || 0})</span>`;
+      } else {
+        paymentBadge = `<span style="background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">● VERIFIED ONLINE (Razorpay)</span>`;
+      }
+
+      const waPhone = String(o.address?.mobile || "").replace(/\D/g, "");
+      const waLink = waPhone.length >= 10
+        ? `https://wa.me/91${waPhone.slice(-10)}?text=${encodeURIComponent("Hello " + (o.address?.fullName || "Sir/Madam") + "! Regarding your Kota Swaad order #" + o.id + ": ")}`
+        : null;
+
+      return `
+        <div class="order-card" id="card-${o.id}">
+          <div class="order-header">
+            <div>
+              <div class="order-id-group">
+                <span class="order-id">${escapeHtml(o.id)}</span>
+                <button class="btn-copy" onclick="copyText('${o.id}')" title="Copy Order ID">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <span class="badge-status status-${status}">● ${status.toUpperCase()}</span>
+                <span style="font-size:12px;color:var(--text-muted);">${o.deliveryMode === "local" ? "🛵 Local Kota Delivery" : "✈️ Pan-India Express"}</span>
+              </div>
+              <div class="order-date" style="margin-top:4px;">${dateStr}</div>
+            </div>
+
+            <div class="order-actions">
+              ${nextStatus ? `
+                <button class="btn-step" onclick="updateOrderStatus('${o.id}', '${nextStatus}')">
+                  ${nextLabel}
+                </button>
+              ` : ""}
+
+              <select class="select-status" onchange="updateOrderStatus('${o.id}', this.value)">
+                <option value="received" ${status === 'received' ? 'selected' : ''}>Status: Received</option>
+                <option value="preparing" ${status === 'preparing' ? 'selected' : ''}>Status: Preparing</option>
+                <option value="dispatched" ${status === 'dispatched' ? 'selected' : ''}>Status: Dispatched</option>
+                <option value="delivered" ${status === 'delivered' ? 'selected' : ''}>Status: Delivered</option>
+                <option value="cancelled" ${status === 'cancelled' ? 'selected' : ''}>Status: Cancelled</option>
+              </select>
+
+              <button class="btn-action" onclick="openPrintModal('${o.id}')" title="Print Packing Slip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              </button>
+
+              <button class="btn-action btn-logout" onclick="deleteOrder('${o.id}')" title="Delete Order">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="order-body">
+            <!-- Customer Box -->
+            <div class="cust-info-box">
+              <div class="box-title">Customer & Destination</div>
+              <div class="cust-row">
+                <strong style="color:#FFF;font-size:14.5px;">${escapeHtml(o.address?.fullName || "Guest Customer")}</strong>
+              </div>
+              <div class="cust-row">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <a href="tel:${escapeHtml(o.address?.mobile || "")}">${escapeHtml(o.address?.mobile || "No mobile")}</a>
+                ${waLink ? `<a href="${waLink}" target="_blank" class="btn-wa">💬 WhatsApp</a>` : ""}
+              </div>
+              ${(o.customerEmail || o.address?.email) ? `
+                <div class="cust-row">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  <a href="mailto:${escapeHtml(o.customerEmail || o.address?.email)}">${escapeHtml(o.customerEmail || o.address?.email)}</a>
+                </div>
+              ` : ""}
+
+              <div class="address-card">
+                ${escapeHtml(o.address?.flat || "")}, ${escapeHtml(o.address?.area || "")}<br>
+                ${o.address?.landmark ? `Landmark: <em>${escapeHtml(o.address.landmark)}</em><br>` : ""}
+                ${escapeHtml(o.address?.city || "")}, ${escapeHtml(o.address?.state || "")} — <strong style="color:#FFF;">${escapeHtml(o.address?.pincode || "")}</strong>
+                ${o.address?.instructions ? `<div style="margin-top:6px;color:var(--accent);">Note: "${escapeHtml(o.address.instructions)}"</div>` : ""}
+              </div>
+            </div>
+
+            <!-- Items Box -->
+            <div class="items-box">
+              <div class="box-title">Ordered Items (${(o.items || []).length})</div>
+              <table class="items-table">
+                ${itemsHtml}
+              </table>
+            </div>
+
+            <!-- Payment & Accounting Box -->
+            <div>
+              <div class="box-title">Payment & Gateway Details</div>
+              <div class="payment-card-box">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <span style="font-size:12px;color:#9CA3AF;">Gateway Ref:</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-family:monospace;font-size:12px;color:var(--accent);">${escapeHtml(paymentId)}</span>
+                    <button class="btn-copy" onclick="copyText('${paymentId}')" title="Copy Payment ID">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div style="font-size:13px;color:#D1D5DB;margin-bottom:6px;">
+                  Channel: <strong>${isCod ? "Cash on Delivery" : "Razorpay Online"}</strong>
+                </div>
+
+                <div style="font-size:12.5px;color:#9CA3AF;margin-bottom:6px;">
+                  Method: <span style="color:#FFF;">${escapeHtml(pd.methodDetails || (isCod ? "Cash on Delivery" : "UPI / Cards / NetBanking"))}</span>
+                </div>
+
+                <div style="font-size:12.5px;color:#9CA3AF;margin-bottom:8px;">
+                  Status: ${paymentBadge}
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px dashed #282D37;">
+                  <span style="font-size:12px;color:#9CA3AF;">Paid Amount:</span>
+                  <span style="font-weight:700;color:#FFF;font-size:14px;">₹${(isCod && pd.status !== 'collected' && o.status !== 'delivered' ? (o.codAdvance || 0) : (o.total || 0)).toLocaleString("en-IN")}</span>
+                </div>
+
+                ${isCod && pd.status !== 'collected' && o.status !== 'delivered' ? `
+                  <div style="margin-top:10px;">
+                    <button class="btn-step" style="width:100%;justify-content:center;font-size:12px;" onclick="markPaymentCollected('${o.id}')">
+                      💵 Mark Balance Collected (₹${(o.codDueOnDelivery || 0).toLocaleString("en-IN")})
+                    </button>
+                  </div>
+                ` : ""}
+
+                <div style="margin-top:8px;">
+                  <button onclick="openReceiptModalByOrderId('${o.id}')" style="background:none;border:none;color:#60A5FA;font-size:12px;cursor:pointer;padding:0;text-decoration:underline;">
+                    View Complete Transaction Voucher ➔
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="order-footer-bar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${paymentBadge}
+              <span style="font-size:12px;color:#9CA3AF;">Subtotal: ₹${(o.subtotal || 0).toLocaleString("en-IN")} · Delivery: ₹${o.deliveryFee || 0}</span>
+            </div>
+            <div class="totals-breakdown">
+              <span style="font-size:13px;color:#9CA3AF;">Total Order Value:</span>
+              <span class="grand-total">₹${(o.total || 0).toLocaleString("en-IN")}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Payments Ledger Table
+    function renderPayments() {
+      let filtered = currentPayments.filter(p => {
+        if (activePayProvider !== "all" && p.provider !== activePayProvider) {
+          return false;
+        }
+
+        if (paySearchQuery) {
+          const q = paySearchQuery;
+          const matchPayId = String(p.paymentId || "").toLowerCase().includes(q);
+          const matchOrderId = String(p.orderId || "").toLowerCase().includes(q);
+          const matchName = String(p.customerName || "").toLowerCase().includes(q);
+          const matchMobile = String(p.customerMobile || "").toLowerCase().includes(q);
+          const matchMethod = String(p.methodDetails || "").toLowerCase().includes(q);
+          if (!matchPayId && !matchOrderId && !matchName && !matchMobile && !matchMethod) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        paymentsTableBody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center;padding:40px;color:#9CA3AF;">
+              No payment transactions match this filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      paymentsTableBody.innerHTML = filtered.map(p => {
+        const dateStr = p.date ? new Date(p.date).toLocaleString("en-IN", {
+          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        }) : "-";
+
+        let statusHtml = "";
+        if (p.status === "captured" || p.status === "collected") {
+          statusHtml = `<span style="background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.3);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">✓ VERIFIED</span>`;
+        } else {
+          statusHtml = `<span style="background:rgba(245,158,11,0.15);color:#FBBF24;border:1px solid rgba(245,158,11,0.3);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">⏳ DUE ON DELIVERY</span>`;
+        }
+
+        let methodBadgeClass = "method-upi";
+        if (p.provider === "cod") methodBadgeClass = "method-cod";
+        else if (p.method === "card") methodBadgeClass = "method-card";
+        else if (p.method === "netbanking") methodBadgeClass = "method-netbanking";
+
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-family:monospace;font-size:12.5px;color:var(--accent);font-weight:700;">${escapeHtml(p.paymentId)}</span>
+                <button class="btn-copy" onclick="copyText('${p.paymentId}')" title="Copy Payment ID">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+              <div style="font-size:11px;color:#6B7280;margin-top:2px;">Channel: ${escapeHtml(p.providerLabel)}</div>
+            </td>
+
+            <td>
+              <button onclick="goToOrder('${p.orderId}')" style="background:none;border:none;color:#60A5FA;font-weight:700;cursor:pointer;padding:0;font-size:13px;text-decoration:underline;">
+                ${escapeHtml(p.orderId)}
+              </button>
+            </td>
+
+            <td style="font-size:12.5px;color:#9CA3AF;">
+              ${dateStr}
+            </td>
+
+            <td>
+              <div style="font-weight:600;color:#FFF;">${escapeHtml(p.customerName)}</div>
+              <div style="font-size:12px;color:#9CA3AF;">${escapeHtml(p.customerMobile)}</div>
+            </td>
+
+            <td>
+              <span class="badge-method ${methodBadgeClass}">${escapeHtml(p.methodDetails)}</span>
+            </td>
+
+            <td style="text-align:right;">
+              <div style="font-size:15px;font-weight:800;color:#FFF;">₹${(p.paidAmount || 0).toLocaleString("en-IN")}</div>
+              ${p.balanceDue > 0 ? `<div style="font-size:11px;color:#FBBF24;">Due: ₹${p.balanceDue.toLocaleString("en-IN")}</div>` : ""}
+            </td>
+
+            <td style="text-align:center;">
+              ${statusHtml}
+            </td>
+
+            <td style="text-align:right;">
+              <button class="btn-action" style="padding:5px 10px;font-size:12px;" onclick="openReceiptModal('${p.paymentId}')">
+                Voucher 🧾
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Go to Order from Payments Ledger
+    function goToOrder(orderId) {
+      switchNavSection("orders");
+      searchInput.value = orderId;
+      searchQuery = orderId.toLowerCase();
+      renderOrders();
+      const el = document.getElementById(`card-${orderId}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Mark COD Payment Collected
+    async function markPaymentCollected(orderId) {
+      if (!confirm(`Mark payment collected for Order #${orderId}?`)) return;
+
+      try {
+        const res = await fetch(`/api/orders/${orderId}/payment`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "collected", notes: "Cash collected upon delivery" }),
+        });
+
+        if (!res.ok) {
+          alert("Failed to update payment status.");
+          return;
+        }
+
+        fetchData(true);
+      } catch (err) {
+        alert("Network error.");
+      }
+    }
+
+    // Update Status API Call
+    async function updateOrderStatus(id, newStatus) {
+      try {
+        const res = await fetch(`/api/orders/${id}/status`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus }),
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || "Failed to update order status.");
+          return;
+        }
+
+        const data = await res.json();
+        const idx = currentOrders.findIndex(o => o.id === id);
+        if (idx !== -1) currentOrders[idx] = data.order;
+
+        renderOrders();
+        fetchData(true);
+      } catch (err) {
+        alert("Network error updating status.");
+      }
+    }
+
+    // Delete Order
+    async function deleteOrder(id) {
+      if (!confirm(`Are you sure you want to permanently delete Order #${id}? This cannot be undone.`)) return;
+
+      try {
+        const res = await fetch(`/api/orders/${id}`, { method: "DELETE" });
+        if (!res.ok) {
+          alert("Failed to delete order.");
+          return;
+        }
+
+        currentOrders = currentOrders.filter(o => o.id !== id);
+        renderOrders();
+        fetchData(true);
+      } catch (err) {
+        alert("Network error deleting order.");
+      }
+    }
+
+    // Copy helper
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      const toast = document.createElement("div");
+      toast.textContent = `Copied #${txt}`;
+      toast.style.cssText = "position:fixed;bottom:20px;right:20px;background:#E8B84B;color:#111;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;z-index:9999;";
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 1500);
+    }
+
+    // Print Packing Slip Modal
+    function openPrintModal(orderId) {
+      const o = currentOrders.find(item => item.id === orderId);
+      if (!o) return;
+
+      const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString("en-IN") : "";
+      const rows = (o.items || []).map(it => `
+        <tr style="border-bottom: 1px solid #DDD;">
+          <td style="padding: 8px 4px;">[ ] <strong>${escapeHtml(it.name)}</strong><br><small style="color:#666;">${escapeHtml(it.shopName || "")}</small></td>
+          <td style="text-align: center; padding: 8px 4px; font-weight: bold; font-size: 15px;">× ${it.qty}</td>
+          <td style="text-align: right; padding: 8px 4px;">₹${((it.price || 0) * (it.qty || 1)).toLocaleString("en-IN")}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("print-area").innerHTML = `
+        <div style="border-bottom: 2px solid #801C24; padding-bottom: 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h2 style="font-size: 22px; color: #801C24; margin: 0;">KOTA SWAAD</h2>
+            <div style="font-size: 12px; color: #555;">Rajasthan Authentic Delicacies · Dispatch Packing Slip</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 18px; font-weight: 800; color: #111;">ORDER #${escapeHtml(o.id)}</div>
+            <div style="font-size: 12px; color: #666;">${dateStr}</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; font-size: 13px;">
+          <div style="background: #F9F9F9; padding: 12px; border-radius: 6px; border: 1px solid #EEE;">
+            <strong style="color: #801C24; text-transform: uppercase; font-size: 11px;">Deliver To:</strong>
+            <div style="font-size: 15px; font-weight: bold; margin: 4px 0;">${escapeHtml(o.address?.fullName || "Customer")}</div>
+            <div>Phone: <strong>${escapeHtml(o.address?.mobile || "")}</strong></div>
+            <div>${escapeHtml(o.address?.flat || "")}, ${escapeHtml(o.address?.area || "")}</div>
+            <div>${escapeHtml(o.address?.city || "")}, ${escapeHtml(o.address?.state || "")} — <strong>${escapeHtml(o.address?.pincode || "")}</strong></div>
+            ${o.address?.landmark ? `<div style="font-style:italic;color:#666;">Landmark: ${escapeHtml(o.address.landmark)}</div>` : ""}
+          </div>
+
+          <div style="background: #F9F9F9; padding: 12px; border-radius: 6px; border: 1px solid #EEE;">
+            <strong style="color: #801C24; text-transform: uppercase; font-size: 11px;">Payment & Delivery Mode:</strong>
+            <div style="margin-top: 6px; font-weight: bold;">Mode: ${o.deliveryMode === 'local' ? 'Local Kota Delivery' : 'National Express Air/Surface'}</div>
+            <div style="margin-top: 4px;">Payment: <strong>${o.payment === 'cod' ? 'CASH ON DELIVERY (Advance Paid: ₹' + (o.codAdvance || 0) + ' / Due: ₹' + (o.codDueOnDelivery || 0) + ')' : 'PAID ONLINE (Verified)'}</strong></div>
+            <div style="margin-top: 4px; font-size: 16px; color: #801C24; font-weight: bold;">Grand Total: ₹${(o.total || 0).toLocaleString("en-IN")}</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 13px; text-transform: uppercase; color: #801C24; margin-bottom: 8px;">Order Packing Checklist:</h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px;">
+          <thead>
+            <tr style="border-bottom: 2px solid #333; text-align: left; font-size: 12px; color: #555;">
+              <th style="padding: 6px 4px;">ITEM & SOURCE SHOP</th>
+              <th style="text-align: center; padding: 6px 4px;">QTY</th>
+              <th style="text-align: right; padding: 6px 4px;">PRICE</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+          </tbody>
+        </table>
+
+        <div style="border-top: 1px dashed #AAA; padding-top: 12px; font-size: 12px; color: #666; display: flex; justify-content: space-between;">
+          <div>Packed by: _____________________</div>
+          <div>Quality Checked: [ ] 30-Day Vacuum Seal Verified</div>
+          <div>Date: _____________</div>
+        </div>
+      `;
+
+      document.getElementById("print-modal").style.display = "flex";
+    }
+
+    function closePrintModal() {
+      document.getElementById("print-modal").style.display = "none";
+    }
+
+    // Payment Receipt Modal
+    function openReceiptModal(paymentId) {
+      const p = currentPayments.find(item => item.paymentId === paymentId);
+      if (!p) return;
+      renderReceiptContent(p);
+    }
+
+    function openReceiptModalByOrderId(orderId) {
+      const p = currentPayments.find(item => item.orderId === orderId);
+      if (!p) return;
+      renderReceiptContent(p);
+    }
+
+    function renderReceiptContent(p) {
+      const dateStr = p.date ? new Date(p.date).toLocaleString("en-IN", {
+        day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit"
+      }) : "-";
+
+      document.getElementById("receipt-area").innerHTML = `
+        <div style="text-align: center; border-bottom: 2px dashed #DDD; padding-bottom: 16px; margin-bottom: 16px;">
+          <h2 style="font-size: 20px; color: #801C24; margin: 0;">KOTA SWAAD</h2>
+          <div style="font-size: 12px; color: #666; margin-top: 2px;">Official Payment & Settlement Voucher</div>
+          <div style="display: inline-block; background: #EAF3EA; color: #2B6B2B; border: 1px solid #C3E6C3; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; margin-top: 8px;">
+            ✓ PAYMENT VERIFIED & RECORDED
+          </div>
+        </div>
+
+        <table style="width: 100%; font-size: 13px; border-collapse: collapse; margin-bottom: 16px;">
+          <tr style="border-bottom: 1px solid #EEE;">
+            <td style="padding: 6px 0; color: #666;">Transaction Ref ID:</td>
+            <td style="padding: 6px 0; text-align: right; font-weight: bold; font-family: monospace; color: #111;">${escapeHtml(p.paymentId)}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #EEE;">
+            <td style="padding: 6px 0; color: #666;">Order ID:</td>
+            <td style="padding: 6px 0; text-align: right; font-weight: bold;">#${escapeHtml(p.orderId)}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #EEE;">
+            <td style="padding: 6px 0; color: #666;">Date & Time:</td>
+            <td style="padding: 6px 0; text-align: right;">${dateStr}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #EEE;">
+            <td style="padding: 6px 0; color: #666;">Payer Name:</td>
+            <td style="padding: 6px 0; text-align: right; font-weight: bold;">${escapeHtml(p.customerName)}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #EEE;">
+            <td style="padding: 6px 0; color: #666;">Mobile:</td>
+            <td style="padding: 6px 0; text-align: right;">${escapeHtml(p.customerMobile)}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #EEE;">
+            <td style="padding: 6px 0; color: #666;">Payment Channel:</td>
+            <td style="padding: 6px 0; text-align: right; font-weight: bold; color: #801C24;">${escapeHtml(p.providerLabel)}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #EEE;">
+            <td style="padding: 6px 0; color: #666;">Method / VPA:</td>
+            <td style="padding: 6px 0; text-align: right;">${escapeHtml(p.methodDetails)}</td>
+          </tr>
+          ${p.razorpayOrderId ? `
+            <tr style="border-bottom: 1px solid #EEE;">
+              <td style="padding: 6px 0; color: #666;">Razorpay Order ID:</td>
+              <td style="padding: 6px 0; text-align: right; font-family: monospace;">${escapeHtml(p.razorpayOrderId)}</td>
+            </tr>
+          ` : ""}
+          <tr style="border-top: 2px solid #333;">
+            <td style="padding: 10px 0; font-size: 15px; font-weight: bold; color: #111;">Total Amount Settled:</td>
+            <td style="padding: 10px 0; text-align: right; font-size: 18px; font-weight: 800; color: #801C24;">₹${(p.paidAmount || 0).toLocaleString("en-IN")}</td>
+          </tr>
+          ${p.balanceDue > 0 ? `
+            <tr style="border-top: 1px dashed #DDD; color: #B45309;">
+              <td style="padding: 6px 0;">Balance Due on Delivery:</td>
+              <td style="padding: 6px 0; text-align: right; font-weight: bold;">₹${p.balanceDue.toLocaleString("en-IN")}</td>
+            </tr>
+          ` : ""}
+        </table>
+
+        <div style="background: #F9F9F9; border: 1px solid #EEE; border-radius: 6px; padding: 10px; font-size: 11px; color: #666; text-align: center;">
+          This voucher serves as digital audit proof of payment capture recorded on Kota Swaad secure servers.
+        </div>
+      `;
+
+      document.getElementById("receipt-modal").style.display = "flex";
+    }
+
+    function closeReceiptModal() {
+      document.getElementById("receipt-modal").style.display = "none";
+    }
+
+    function printReceipt() {
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Payment Receipt - Kota Swaad</title>
+            <style>
+              body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 30px; max-width: 500px; margin: 0 auto; color: #111; }
+            </style>
+          </head>
+          <body>
+            ${document.getElementById("receipt-area").innerHTML}
+            <script>window.onload = function() { window.print(); window.close(); }<\/script>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Initialize
+    checkAuth();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+DROP YOUR 5 SLIDER PHOTOS IN THIS FOLDER
+
+Name them exactly like this (one per slide):
+
+  1.jpg   →  Street-Side Fresh        (first slide shown)
+  2.jpg   →  Namkeen of the Lanes
+  3.jpg   →  Sweets Worth the Trip
+  4.jpg   →  Nineteen Shops, One Cart
+  5.jpg   →  City in 45 Minutes
+  6.jpg   →  India in a Parcel
+
+- .png and .webp also work (e.g. 3.png)
+- For best results use landscape photos, at least 1600px wide
+- Missing numbers simply keep using the current stock photo
+
+After adding photos, rebuild once:
+  npm run build
+(or restart with start.command — it rebuilds only if dist is missing, so run
+ "npm run build" yourself, then restart the server)
