@@ -4,6 +4,8 @@ import {
   ArrowLeft, Copy, Check, Smartphone, Upload, X, AlertCircle,
   Clock, CheckCircle2, RefreshCw, FileText, ShieldCheck,
 } from "lucide-react";
+import Button from "./components/ui/Button.jsx";
+import { WaveLoader } from "./components/ui/WaveDivider.jsx";
 
 function currency(n) {
   return `₹${(Math.round(n) || 0).toLocaleString("en-IN")}`;
@@ -64,7 +66,7 @@ export default function UpiPaymentPage({
     QRCode.toDataURL(upiUri, {
       width: 260,
       margin: 2,
-      color: { dark: "#2B1210", light: "#FFFFFF" },
+      color: { dark: "#5E1A20", light: "#FFFFFF" },
     })
       .then((url) => {
         if (active) setQrDataUrl(url);
@@ -172,148 +174,137 @@ export default function UpiPaymentPage({
   if (!order) return null;
 
   const canSubmit = paymentStatus === "PENDING_PAYMENT" || paymentStatus === "PAYMENT_REJECTED";
+  const statusPalette =
+    paymentStatus === "PAID"
+      ? { bg: "#E4F3E8", fg: "#1A5632", label: "Paid", Icon: CheckCircle2 }
+      : paymentStatus === "PAYMENT_REJECTED"
+      ? { bg: "#FCE8E6", fg: "#7F1D1D", label: "Payment rejected", Icon: AlertCircle }
+      : paymentStatus === "VERIFICATION_PENDING"
+      ? { bg: "#E7F1F2", fg: "#1F5C63", label: "Verification pending", Icon: Clock }
+      : { bg: "#FFB31A", fg: "#5E1A20", label: "Pending payment", Icon: ShieldCheck };
+  const StatusIcon = statusPalette.Icon;
 
   return (
-    <section style={{ maxWidth: 680, margin: "0 auto", padding: "28px 18px 80px" }}>
+    <section className="ks-container" style={{ maxWidth: 740, paddingTop: "28px", paddingBottom: "92px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 18, flexWrap: "wrap" }}>
-        <button
-          onClick={onBackToOrders}
-          style={{
-            display: "inline-flex", alignItems: "center", gap: 6, background: "none",
-            border: "none", cursor: "pointer", color: "#5E1A20", fontWeight: 700, fontSize: 14, padding: 0,
-          }}
-        >
-          <ArrowLeft size={16} /> Back to My Orders
-        </button>
+        <Button variant="ghost" size="sm" onClick={onBackToOrders} style={{ paddingLeft: 0 }}>
+          <ArrowLeft size={16} strokeWidth={2.6} /> Back to My Orders
+        </Button>
 
-        <button
-          onClick={refreshOrderStatus}
-          disabled={refreshing}
-          style={{
-            display: "inline-flex", alignItems: "center", gap: 6, background: "#FFFDF9",
-            border: "1.5px solid #DFC79B", color: "#5E1A20", borderRadius: 4,
-            padding: "7px 12px", fontSize: 12.5, fontWeight: 700, cursor: "pointer",
-          }}
-        >
-          <RefreshCw size={13} className={refreshing ? "spin" : ""} /> Refresh Status
-        </button>
+        <Button variant="outline" size="sm" onClick={refreshOrderStatus} disabled={refreshing}>
+          <RefreshCw size={14} className={refreshing ? "spin" : ""} /> Refresh Status
+        </Button>
       </div>
 
       {/* Status Header Banner */}
       <div
+        className="ks-card ks-card--marigold"
         style={{
-          background: "#FFFDF9",
-          border: "1.5px solid #DFC79B",
-          borderRadius: 10,
-          padding: "22px",
+          border: "3px solid var(--ks-maroon)",
+          padding: "24px",
           marginBottom: 20,
-          boxShadow: "0 4px 18px rgba(94,26,32,0.06)",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 14, flexWrap: "wrap" }}>
           <div>
-            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#7A5A50" }}>
-              Manual UPI Payment
-            </div>
-            <h1 className="disp" style={{ fontSize: 26, color: "#5E1A20", margin: "4px 0 6px" }}>
+            <h1 className="ks-display" style={{ fontSize: "clamp(1.85rem, 4.5vw, 2.5rem)", color: "var(--ks-maroon)", margin: "0 0 8px" }}>
               Order {orderId}
             </h1>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 20,
-              background: paymentStatus === "PAID" ? "#EAF3EA" : paymentStatus === "PAYMENT_REJECTED" ? "#FBEAE7" : paymentStatus === "VERIFICATION_PENDING" ? "#EFEAFE" : "#FDF3DD",
-              color: paymentStatus === "PAID" ? "#2B6B2B" : paymentStatus === "PAYMENT_REJECTED" ? "#8A2A2A" : paymentStatus === "VERIFICATION_PENDING" ? "#5B21B6" : "#8A5D10",
-            }}>
-              {paymentStatus === "PAID" && <CheckCircle2 size={14} />}
-              {paymentStatus === "VERIFICATION_PENDING" && <Clock size={14} />}
-              {paymentStatus === "PAYMENT_REJECTED" && <AlertCircle size={14} />}
-              {paymentStatus === "PENDING_PAYMENT" && <ShieldCheck size={14} />}
-              <span>{paymentStatus}</span>
-            </div>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                fontFamily: "var(--ks-font-display)",
+                padding: "5px 12px",
+                borderRadius: 999,
+                border: "2px solid var(--ks-maroon)",
+                background: statusPalette.bg,
+                color: statusPalette.fg,
+              }}
+            >
+              <StatusIcon size={14} strokeWidth={2.6} />
+              <span>{statusPalette.label}</span>
+            </span>
           </div>
 
           <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 12, color: "#7A5A50", fontWeight: 600 }}>Amount to Pay</div>
-            <div className="disp" style={{ fontSize: 30, fontWeight: 800, color: "#5E1A20", lineHeight: 1.1 }}>
+            <div style={{ fontSize: "0.88rem", color: "#4A151A", fontWeight: 600 }}>Amount to pay</div>
+            <div className="ks-display ks-tabular" style={{ fontSize: "clamp(2rem, 5vw, 2.75rem)", color: "var(--ks-maroon)", lineHeight: 1 }}>
               {currency(amount)}
             </div>
-            <div style={{ fontSize: 11.5, color: "#7A5A50", marginTop: 2 }}>Server-verified total (INR)</div>
+            <div style={{ fontSize: "0.82rem", color: "#4A151A", fontWeight: 600, marginTop: 4 }}>Server-verified total</div>
           </div>
         </div>
 
         {paymentStatus === "PAYMENT_REJECTED" && (
-          <div style={{ marginTop: 16, background: "#FBEAE7", border: "1.5px solid #B0402F", borderRadius: 6, padding: "12px 14px", color: "#8A2A2A", fontSize: 13.5 }}>
-            <div style={{ fontWeight: 800, marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}>
-              <AlertCircle size={16} /> Payment Rejected — Please Resubmit
+          <div style={{ marginTop: 18, background: "#FCE8E6", border: "2.5px solid var(--ks-chilli)", borderRadius: 18, padding: "14px 16px", color: "#7F1D1D", fontSize: "0.95rem" }}>
+            <div style={{ fontWeight: 700, fontFamily: "var(--ks-font-display)", marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}>
+              <AlertCircle size={16} /> Payment rejected — please resubmit
             </div>
             <div>Reason: <strong>{rejectionReason || "Could not verify the submitted UTR."}</strong></div>
-            <div style={{ fontSize: 12.5, marginTop: 4 }}>Double-check your 12-digit UTR number from your UPI app and submit again below.</div>
           </div>
         )}
 
         {paymentStatus === "VERIFICATION_PENDING" && (
-          <div style={{ marginTop: 16, background: "#EFEAFE", border: "1.5px solid #8B5CF6", borderRadius: 6, padding: "14px 16px", color: "#4C1D95", fontSize: 13.5 }}>
-            <div style={{ fontWeight: 800, marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}>
-              <Clock size={16} /> Payment Submitted — Verification Pending
+          <div style={{ marginTop: 18, background: "var(--ks-teal)", border: "2.5px solid var(--ks-maroon)", borderRadius: 18, padding: "16px 18px", color: "var(--ks-cream)", fontSize: "0.98rem" }}>
+            <div style={{ fontWeight: 700, fontFamily: "var(--ks-font-display)", marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}>
+              <Clock size={16} /> Waiting for admin verification
             </div>
             <div>
-              We received UTR <strong style={{ fontFamily: "monospace", fontSize: 14.5 }}>{order.paymentDetails?.utr}</strong>
-              {order.paymentDetails?.hasProof ? " along with your screenshot." : "."}
+              Submitted UTR <strong className="ks-tabular" style={{ fontFamily: "monospace" }}>{order.paymentDetails?.utr}</strong>
+              {order.paymentDetails?.hasProof ? " with screenshot attached." : "."}
             </div>
-            <div style={{ fontSize: 12.5, marginTop: 6, color: "#5B21B6" }}>
-              Our team will verify this transfer in our bank/UPI app and mark your order as <strong>PAID</strong>. Orders are never marked paid automatically.
+            <div style={{ fontSize: "0.88rem", marginTop: 6, color: "var(--ks-on-teal-muted)" }}>
+              We verify every transfer manually and mark your order <strong>PAID</strong> before packing.
             </div>
           </div>
         )}
 
         {paymentStatus === "PAID" && (
-          <div style={{ marginTop: 16, background: "#EAF3EA", border: "1.5px solid #2B6B2B", borderRadius: 6, padding: "14px 16px", color: "#1E5128", fontSize: 13.5, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div style={{ marginTop: 18, background: "#E4F3E8", border: "2.5px solid #1A5632", borderRadius: 18, padding: "16px 18px", color: "#1A5632", fontSize: "0.98rem", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <div>
-              <div style={{ fontWeight: 800, marginBottom: 3, display: "flex", alignItems: "center", gap: 6 }}>
-                <CheckCircle2 size={16} /> Payment Verified &amp; Received!
+              <div style={{ fontWeight: 700, fontFamily: "var(--ks-font-display)", display: "flex", alignItems: "center", gap: 6 }}>
+                <CheckCircle2 size={17} /> Payment verified &amp; marked PAID
               </div>
-              <div style={{ fontSize: 12.5 }}>
+              <div style={{ fontSize: "0.9rem", marginTop: 2 }}>
                 UTR: <strong style={{ fontFamily: "monospace" }}>{order.paymentDetails?.utr || "Verified"}</strong>
               </div>
             </div>
             {onViewInvoice && (
-              <button
-                onClick={() => onViewInvoice(orderId)}
-                style={{
-                  display: "inline-flex", alignItems: "center", gap: 6, background: "#2B6B2B",
-                  color: "#FFF", border: "none", borderRadius: 5, padding: "9px 14px", fontSize: 13, fontWeight: 700, cursor: "pointer",
-                }}
-              >
+              <Button variant="secondary" size="sm" onClick={() => onViewInvoice(orderId)}>
                 <FileText size={14} /> View / Print Invoice
-              </button>
+              </Button>
             )}
           </div>
         )}
       </div>
 
       {successMsg && (
-        <div style={{ background: "#EAF3EA", border: "1px solid #2B6B2B", color: "#1E5128", borderRadius: 6, padding: "11px 14px", fontSize: 13.5, fontWeight: 600, marginBottom: 16 }}>
+        <div role="status" style={{ background: "#E4F3E8", border: "2px solid #1A5632", color: "#1A5632", borderRadius: 16, padding: "12px 16px", fontSize: "0.95rem", fontWeight: 600, marginBottom: 16 }}>
           {successMsg}
         </div>
       )}
 
       {error && (
-        <div style={{ background: "#FBEAE7", border: "1px solid #B0402F", color: "#8A2A2A", borderRadius: 6, padding: "11px 14px", fontSize: 13.5, marginBottom: 16 }}>
+        <div role="alert" style={{ background: "#FCE8E6", border: "2px solid var(--ks-chilli)", color: "#7F1D1D", borderRadius: 16, padding: "12px 16px", fontSize: "0.95rem", fontWeight: 600, marginBottom: 16 }}>
           {error}
         </div>
       )}
 
-      {/* Payment Instructions + QR Card */}
       {canSubmit && (
         <>
           <div
+            className="ks-card ks-card--white"
             style={{
-              background: "#FFFDF9",
-              border: "1.5px solid #DFC79B",
-              borderRadius: 10,
-              padding: "22px",
+              border: "2.5px solid var(--ks-maroon)",
+              padding: "24px",
               marginBottom: 20,
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
-              gap: 22,
+              gap: 24,
               alignItems: "center",
             }}
           >
@@ -323,135 +314,96 @@ export default function UpiPaymentPage({
                 style={{
                   display: "inline-flex",
                   padding: 12,
-                  background: "#FFF",
-                  border: "1.5px solid #EADBC3",
-                  borderRadius: 10,
-                  boxShadow: "0 4px 12px rgba(94,26,32,0.06)",
+                  background: "var(--ks-white)",
+                  border: "2.5px solid var(--ks-maroon)",
+                  borderRadius: 20,
                 }}
               >
                 {qrDataUrl ? (
-                  <img src={qrDataUrl} alt={`UPI QR for ${orderId}`} style={{ width: 220, height: 220, maxWidth: "100%", display: "block" }} />
+                  <img src={qrDataUrl} alt={`UPI QR code for ${orderId}`} width="220" height="220" style={{ width: 220, height: 220, maxWidth: "100%", display: "block" }} />
                 ) : (
-                  <div style={{ width: 220, height: 220, display: "flex", alignItems: "center", justifyContent: "center", color: "#7A5A50", fontSize: 13 }}>
-                    {upiUri ? "Generating QR…" : "UPI not configured"}
+                  <div style={{ width: 220, height: 220, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ks-ink-muted)", fontSize: "0.9rem" }}>
+                    {upiUri ? <WaveLoader label="Generating QR code" /> : "UPI not configured"}
                   </div>
                 )}
               </div>
-              <div style={{ fontSize: 12, color: "#7A5A50", marginTop: 8 }}>
-                Scan with Google Pay, PhonePe, Paytm, BHIM or any UPI app
-              </div>
+              <p style={{ fontSize: "0.88rem", color: "var(--ks-ink-muted)", margin: "10px 0 0" }}>
+                Scan with GPay, PhonePe, Paytm or BHIM
+              </p>
 
               {isMobile && upiUri && (
                 <a
                   href={upiUri}
-                  style={{
-                    marginTop: 12,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    width: "100%",
-                    boxSizing: "border-box",
-                    background: "#1F5C63",
-                    color: "#FFFDF9",
-                    textDecoration: "none",
-                    padding: "12px 16px",
-                    borderRadius: 6,
-                    fontWeight: 700,
-                    fontSize: 14.5,
-                  }}
+                  className="ks-btn ks-btn-teal"
+                  style={{ marginTop: 14, width: "100%", boxSizing: "border-box" }}
                 >
-                  <Smartphone size={17} /> Open UPI App to Pay {currency(amount)}
+                  <Smartphone size={18} strokeWidth={2.5} /> Open UPI App ({currency(amount)})
                 </a>
               )}
             </div>
 
-            {/* Payee Details with Copy Buttons */}
+            {/* Payee Details */}
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#5E1A20" }}>Transfer Exactly {currency(amount)}</div>
+              <h2 className="ks-display" style={{ fontSize: "1.35rem", color: "var(--ks-maroon)", margin: 0 }}>
+                Transfer {currency(amount)}
+              </h2>
 
-              <div style={{ background: "#FBF7EE", border: "1px solid #EADBC3", borderRadius: 6, padding: "10px 12px" }}>
-                <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", color: "#7A5A50", fontWeight: 700 }}>Payee Name</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "#2B1210", marginTop: 2 }}>{payeeName}</div>
+              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: "10px 14px" }}>
+                <div style={{ fontSize: "0.78rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>Payee name</div>
+                <div className="ks-display" style={{ fontSize: "1.15rem", color: "var(--ks-maroon)" }}>{payeeName}</div>
               </div>
 
-              <div style={{ background: "#FBF7EE", border: "1px solid #EADBC3", borderRadius: 6, padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", color: "#7A5A50", fontWeight: 700 }}>UPI ID</div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: "#5E1A20", fontFamily: "monospace", marginTop: 2, wordBreak: "break-all" }}>
+                  <div style={{ fontSize: "0.78rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>UPI ID</div>
+                  <div style={{ fontSize: "1rem", fontWeight: 700, color: "var(--ks-maroon)", fontFamily: "monospace", wordBreak: "break-all" }}>
                     {upiId || "Not set"}
                   </div>
                 </div>
                 {upiId && (
-                  <button
-                    type="button"
-                    onClick={() => copyValue(upiId, "upi")}
-                    style={{
-                      display: "inline-flex", alignItems: "center", gap: 4, background: copiedKey === "upi" ? "#2B6B2B" : "#5E1A20",
-                      color: "#FFF9EC", border: "none", borderRadius: 4, padding: "7px 11px", fontSize: 12, fontWeight: 700, cursor: "pointer", flexShrink: 0,
-                    }}
-                  >
-                    {copiedKey === "upi" ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy</>}
-                  </button>
+                  <Button variant={copiedKey === "upi" ? "teal" : "secondary"} size="sm" onClick={() => copyValue(upiId, "upi")}>
+                    {copiedKey === "upi" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
+                  </Button>
                 )}
               </div>
 
-              <div style={{ background: "#FBF7EE", border: "1px solid #EADBC3", borderRadius: 6, padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <div>
-                  <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", color: "#7A5A50", fontWeight: 700 }}>Amount</div>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: "#2B1210", marginTop: 2 }}>{amount.toFixed(2)} INR</div>
+                  <div style={{ fontSize: "0.78rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>Amount</div>
+                  <div className="ks-display ks-tabular" style={{ fontSize: "1.1rem", color: "var(--ks-maroon)" }}>{amount.toFixed(2)} INR</div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => copyValue(amount.toFixed(2), "amt")}
-                  style={{
-                    display: "inline-flex", alignItems: "center", gap: 4, background: copiedKey === "amt" ? "#2B6B2B" : "#FFFDF9",
-                    color: copiedKey === "amt" ? "#FFF" : "#5E1A20", border: "1px solid #DFC79B", borderRadius: 4, padding: "7px 11px", fontSize: 12, fontWeight: 700, cursor: "pointer", flexShrink: 0,
-                  }}
-                >
-                  {copiedKey === "amt" ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy</>}
-                </button>
+                <Button variant={copiedKey === "amt" ? "teal" : "outline"} size="sm" onClick={() => copyValue(amount.toFixed(2), "amt")}>
+                  {copiedKey === "amt" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
+                </Button>
               </div>
 
-              <div style={{ background: "#FBF7EE", border: "1px solid #EADBC3", borderRadius: 6, padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <div>
-                  <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", color: "#7A5A50", fontWeight: 700 }}>Note / Order ID</div>
-                  <div style={{ fontSize: 14.5, fontWeight: 700, color: "#2B1210", fontFamily: "monospace", marginTop: 2 }}>{orderId}</div>
+                  <div style={{ fontSize: "0.78rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>Note / Order ID</div>
+                  <div className="ks-tabular" style={{ fontSize: "1rem", fontWeight: 700, color: "var(--ks-maroon)", fontFamily: "monospace" }}>{orderId}</div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => copyValue(orderId, "oid")}
-                  style={{
-                    display: "inline-flex", alignItems: "center", gap: 4, background: copiedKey === "oid" ? "#2B6B2B" : "#FFFDF9",
-                    color: copiedKey === "oid" ? "#FFF" : "#5E1A20", border: "1px solid #DFC79B", borderRadius: 4, padding: "7px 11px", fontSize: 12, fontWeight: 700, cursor: "pointer", flexShrink: 0,
-                  }}
-                >
-                  {copiedKey === "oid" ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy</>}
-                </button>
+                <Button variant={copiedKey === "oid" ? "teal" : "outline"} size="sm" onClick={() => copyValue(orderId, "oid")}>
+                  {copiedKey === "oid" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
+                </Button>
               </div>
             </div>
           </div>
 
-          {/* Step 2: Submit 12-Digit UTR & Optional Screenshot */}
+          {/* Step 2: UTR + Optional Screenshot */}
           <form
             onSubmit={handleSubmitProof}
-            style={{
-              background: "#FFFDF9",
-              border: "1.5px solid #DFC79B",
-              borderRadius: 10,
-              padding: "22px",
-              boxShadow: "0 4px 18px rgba(94,26,32,0.05)",
-            }}
+            className="ks-card ks-card--white"
+            style={{ border: "2.5px solid var(--ks-maroon)", padding: "24px" }}
           >
-            <h2 className="disp" style={{ fontSize: 20, color: "#5E1A20", margin: "0 0 6px" }}>
-              {paymentStatus === "PAYMENT_REJECTED" ? "Resubmit Payment Details" : "Already Paid? Submit UTR Number"}
+            <h2 className="ks-display" style={{ fontSize: "1.5rem", color: "var(--ks-maroon)", margin: "0 0 6px" }}>
+              {paymentStatus === "PAYMENT_REJECTED" ? "Resubmit payment details" : "Submit 12-digit UTR number"}
             </h2>
-            <p style={{ fontSize: 13, color: "#7A5A50", margin: "0 0 18px", lineHeight: 1.5 }}>
-              Open your UPI payment receipt and copy the 12-digit <strong>UTR / UPI Ref No.</strong> so our team can verify your payment.
+            <p className="ks-body" style={{ color: "var(--ks-ink-muted)", margin: "0 0 18px" }}>
+              Copy the 12-digit UTR / UPI Ref No. from your payment app receipt so our team can confirm it.
             </p>
 
-            <label style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: "#2B1210" }}>12-Digit UTR Number *</span>
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 18 }}>
+              <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--ks-maroon)" }}>12-digit UTR number *</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -459,30 +411,29 @@ export default function UpiPaymentPage({
                 maxLength={12}
                 value={utr}
                 onChange={(e) => setUtr(e.target.value.replace(/\D/g, "").slice(0, 12))}
-                placeholder="e.g. 436123456789"
+                placeholder="436123456789"
                 style={{
-                  border: "1.5px solid #DFC79B",
-                  borderRadius: 6,
-                  padding: "12px 14px",
-                  fontSize: 17,
+                  border: "2.5px solid var(--ks-maroon)",
+                  borderRadius: "16px",
+                  padding: "13px 16px",
+                  fontSize: "1.2rem",
                   fontWeight: 700,
                   letterSpacing: "0.14em",
                   fontFamily: "monospace",
-                  background: "#FFF",
-                  color: "#2B1210",
+                  background: "var(--ks-cream)",
+                  color: "var(--ks-maroon)",
                   width: "100%",
                   boxSizing: "border-box",
-                  outline: "none",
                 }}
               />
-              <span style={{ fontSize: 11.5, color: utr.length === 12 ? "#2B6B2B" : "#7A5A50" }}>
+              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: utr.length === 12 ? "#1A5632" : "var(--ks-ink-muted)" }}>
                 {utr.length}/12 digits entered
               </span>
             </label>
 
-            <div style={{ marginBottom: 18 }}>
-              <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: "#2B1210", marginBottom: 6 }}>
-                Payment Screenshot <span style={{ fontWeight: 400, color: "#7A5A50" }}>(Optional · JPG/PNG · Max 2 MB)</span>
+            <div style={{ marginBottom: 20 }}>
+              <span style={{ display: "block", fontSize: "0.95rem", fontWeight: 700, color: "var(--ks-maroon)", marginBottom: 8 }}>
+                Payment screenshot <span style={{ fontWeight: 500, color: "var(--ks-ink-muted)" }}>(optional · JPG/PNG · max 2 MB)</span>
               </span>
 
               {!file ? (
@@ -492,62 +443,46 @@ export default function UpiPaymentPage({
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 8,
-                    border: "1.5px dashed #C98A1E",
-                    background: "#FBF7EE",
-                    borderRadius: 6,
+                    border: "2px dashed var(--ks-maroon)",
+                    background: "var(--ks-cream)",
+                    borderRadius: "16px",
                     padding: "14px",
                     cursor: "pointer",
-                    fontSize: 13.5,
-                    fontWeight: 600,
-                    color: "#5E1A20",
+                    fontSize: "0.98rem",
+                    fontWeight: 700,
+                    color: "var(--ks-maroon)",
                   }}
                 >
-                  <Upload size={16} />
-                  <span>Choose JPG or PNG Screenshot</span>
+                  <Upload size={17} strokeWidth={2.5} />
+                  <span>Choose JPG or PNG screenshot</span>
                   <input type="file" accept="image/jpeg,image/png" onChange={handleFileChange} style={{ display: "none" }} />
                 </label>
               ) : (
-                <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#FBF7EE", border: "1px solid #DFC79B", borderRadius: 6, padding: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: "16px", padding: 10 }}>
                   {previewUrl && (
-                    <img src={previewUrl} alt="Selected screenshot preview" style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 6, border: "1px solid #DFC79B" }} />
+                    <img src={previewUrl} alt="Selected screenshot preview" style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 12, border: "2px solid var(--ks-maroon)" }} />
                   )}
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: "#2B1210", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--ks-maroon)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {file.name}
                     </div>
-                    <div style={{ fontSize: 11.5, color: "#7A5A50" }}>{(file.size / 1024).toFixed(1)} KB</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--ks-ink-muted)" }}>{(file.size / 1024).toFixed(1)} KB</div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setFile(null)}
-                    style={{ background: "none", border: "none", color: "#B0402F", cursor: "pointer", padding: 6 }}
-                    title="Remove screenshot"
+                    aria-label="Remove screenshot"
+                    style={{ background: "none", border: "none", color: "var(--ks-maroon)", cursor: "pointer", padding: 6 }}
                   >
-                    <X size={16} />
+                    <X size={18} strokeWidth={2.6} />
                   </button>
                 </div>
               )}
             </div>
 
-            <button
-              type="submit"
-              disabled={submitting || utr.length !== 12}
-              style={{
-                width: "100%",
-                background: "#5E1A20",
-                color: "#FFF9EC",
-                border: "none",
-                borderRadius: 6,
-                padding: "14px",
-                fontSize: 15.5,
-                fontWeight: 800,
-                cursor: submitting || utr.length !== 12 ? "not-allowed" : "pointer",
-                opacity: submitting || utr.length !== 12 ? 0.65 : 1,
-                boxShadow: "0 6px 18px rgba(94,26,32,0.22)",
-              }}
-            >
-              {submitting ? "Submitting Payment Proof…" : "Submit Payment for Verification →"}
-            </button>
+            <Button type="submit" variant="primary" size="lg" disabled={submitting || utr.length !== 12} style={{ width: "100%", paddingInline: 20, fontSize: "1.08rem" }}>
+              {submitting ? "Submitting…" : "Submit for verification"}
+            </Button>
           </form>
         </>
       )}

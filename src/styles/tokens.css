@@ -150,7 +150,10 @@ input[type="checkbox"] {
 }
 
 .ks-btn:disabled {
-  opacity: 0.55;
+  background: var(--ks-cream-dark);
+  color: var(--ks-maroon);
+  border-color: var(--ks-border-warm);
+  opacity: 0.9;
   cursor: not-allowed;
 }
 
@@ -255,4 +258,41 @@ input[type="checkbox"] {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* Transient Toast — stays clear of header, hero headline, and mobile sticky cart bar */
+.ks-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ks-maroon);
+  color: var(--ks-cream);
+  border: 2.5px solid var(--ks-marigold);
+  padding: 9px 20px;
+  border-radius: var(--ks-radius-pill);
+  font-family: var(--ks-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  z-index: 150;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ks-toast--above-bar {
+  bottom: 84px;
+}
+
+@media (min-width: 769px) {
+  .ks-toast,
+  .ks-toast--above-bar {
+    top: 120px;
+    right: 24px;
+    bottom: auto;
+    left: auto;
+    transform: none;
+  }
 }

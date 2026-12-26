@@ -727,6 +727,7 @@ export default function KotaSwaad() {
 
       {/* S12 — Closing block & Footer */}
       <Footer
+        hideClosingCta={view === "checkout" || view === "upi_pay"}
         onOrderNow={() => navigateSection("shops-section")}
         onNavigateSection={navigateSection}
         onOpenOrders={openMyOrders}
@@ -774,31 +775,12 @@ export default function KotaSwaad() {
         <InvoiceModal orderId={invoiceOrderId} onClose={() => setInvoiceOrderId(null)} />
       )}
 
-      {/* Toast — anchored safely below S1+S2 sticky header so it never overlaps logo or Cart pill */}
+      {/* Toast — top-right on desktop, bottom-center above sticky bar on mobile */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          style={{
-            position: "fixed",
-            top: 120,
-            left: "50%",
-            transform: "translateX(-50%)",
-            background: "var(--ks-maroon)",
-            color: "var(--ks-cream)",
-            border: "2.5px solid var(--ks-marigold)",
-            padding: "9px 20px",
-            borderRadius: "9999px",
-            fontFamily: "var(--ks-font-display)",
-            fontSize: "0.95rem",
-            fontWeight: 700,
-            zIndex: 150,
-            pointerEvents: "none",
-            whiteSpace: "nowrap",
-            maxWidth: "calc(100vw - 32px)",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
+          className={`ks-toast${showMobileCartBar ? " ks-toast--above-bar" : ""}`}
         >
           {toast}
         </div>

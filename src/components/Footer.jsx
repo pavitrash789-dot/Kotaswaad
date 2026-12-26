@@ -7,41 +7,45 @@ import WaveDivider from "./ui/WaveDivider.jsx";
  * S12 — Closing CTA block + Lehariya teal footer with giant Kota Swaad wordmark.
  * FSSAI number & policy links are omitted until supplied (tracked under NEEDS OWNER).
  */
-export default function Footer({ onOrderNow, onNavigateSection, onOpenOrders, onOpenCart }) {
+export default function Footer({ onOrderNow, onNavigateSection, onOpenOrders, onOpenCart, hideClosingCta = false }) {
   return (
     <div style={{ marginTop: "auto" }}>
-      {/* Closing Marigold Block */}
-      <WaveDivider
-        topColor="var(--ks-cream)"
-        bottomColor="var(--ks-marigold)"
-        height={56}
-      />
-      <section
-        aria-label="Start ordering"
-        style={{
-          background: "var(--ks-marigold)",
-          color: "var(--ks-maroon)",
-          textAlign: "center",
-          padding: "clamp(3rem, 6vw, 5rem) 20px",
-        }}
-      >
-        <div className="ks-container" style={{ maxWidth: 820 }}>
-          <h2 className="ks-section-title" style={{ color: "var(--ks-maroon)", marginBottom: 18 }}>
-            Ready to taste Kota?
-          </h2>
-          <p className="ks-body" style={{ color: "var(--ks-maroon)", fontWeight: 600, margin: "0 auto 28px", maxWidth: "40ch" }}>
-            Build one shared cart across 19 local snack counters.
-          </p>
-          <Button variant="primary" size="lg" onClick={onOrderNow}>
-            <span>Order Now</span>
-            <ArrowRight size={20} strokeWidth={2.8} />
-          </Button>
-        </div>
-      </section>
+      {!hideClosingCta && (
+        <>
+          {/* Closing Marigold Block */}
+          <WaveDivider
+            topColor="var(--ks-cream)"
+            bottomColor="var(--ks-marigold)"
+            height={56}
+          />
+          <section
+            aria-label="Start ordering"
+            style={{
+              background: "var(--ks-marigold)",
+              color: "var(--ks-maroon)",
+              textAlign: "center",
+              padding: "clamp(3rem, 6vw, 5rem) 20px",
+            }}
+          >
+            <div className="ks-container" style={{ maxWidth: 820 }}>
+              <h2 className="ks-section-title" style={{ color: "var(--ks-maroon)", marginBottom: 18 }}>
+                Ready to taste Kota?
+              </h2>
+              <p className="ks-body" style={{ color: "var(--ks-maroon)", fontWeight: 600, margin: "0 auto 28px", maxWidth: "40ch" }}>
+                Build one shared cart across 19 local snack counters.
+              </p>
+              <Button variant="primary" size="lg" onClick={onOrderNow}>
+                <span>Order Now</span>
+                <ArrowRight size={20} strokeWidth={2.8} />
+              </Button>
+            </div>
+          </section>
+        </>
+      )}
 
       {/* Signature Lehariya Wave into Teal Footer */}
       <WaveDivider
-        topColor="var(--ks-marigold)"
+        topColor={hideClosingCta ? "var(--ks-cream)" : "var(--ks-marigold)"}
         bottomColor="var(--ks-teal)"
         stripeColor="var(--ks-cream)"
         height={68}
@@ -58,7 +62,7 @@ export default function Footer({ onOrderNow, onNavigateSection, onOpenOrders, on
         <div className="ks-container">
           <div className="ks-footer-grid" style={{ marginBottom: 42 }}>
             <div>
-              <h3 className="ks-display" style={{ fontSize: "1.1rem", color: "var(--ks-marigold)", margin: "0 0 12px" }}>
+              <h3 className="ks-display" style={{ fontSize: "1.1rem", color: "#FFD266", margin: "0 0 12px" }}>
                 Explore
               </h3>
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -69,7 +73,7 @@ export default function Footer({ onOrderNow, onNavigateSection, onOpenOrders, on
             </div>
 
             <div>
-              <h3 className="ks-display" style={{ fontSize: "1.1rem", color: "var(--ks-marigold)", margin: "0 0 12px" }}>
+              <h3 className="ks-display" style={{ fontSize: "1.1rem", color: "#FFD266", margin: "0 0 12px" }}>
                 Your Account
               </h3>
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -79,7 +83,7 @@ export default function Footer({ onOrderNow, onNavigateSection, onOpenOrders, on
             </div>
 
             <div>
-              <h3 className="ks-display" style={{ fontSize: "1.1rem", color: "var(--ks-marigold)", margin: "0 0 12px" }}>
+              <h3 className="ks-display" style={{ fontSize: "1.1rem", color: "#FFD266", margin: "0 0 12px" }}>
                 Contact
               </h3>
               <p style={{ margin: 0, fontSize: "1rem", color: "var(--ks-on-teal-muted)", lineHeight: 1.6 }}>
@@ -89,7 +93,7 @@ export default function Footer({ onOrderNow, onNavigateSection, onOpenOrders, on
             </div>
 
             <div>
-              <h3 className="ks-display" style={{ fontSize: "1.1rem", color: "var(--ks-marigold)", margin: "0 0 12px" }}>
+              <h3 className="ks-display" style={{ fontSize: "1.1rem", color: "#FFD266", margin: "0 0 12px" }}>
                 Compliance &amp; Policies
               </h3>
               <p style={{ margin: 0, fontSize: "0.95rem", color: "var(--ks-on-teal-muted)", lineHeight: 1.6 }}>
@@ -155,8 +159,8 @@ export default function Footer({ onOrderNow, onNavigateSection, onOpenOrders, on
           text-decoration-color: rgba(255, 246, 229, 0.35);
         }
         .ks-foot-link:hover {
-          color: var(--ks-marigold);
-          text-decoration-color: var(--ks-marigold);
+          color: #FFD266;
+          text-decoration-color: #FFD266;
         }
         @media (max-width: 820px) {
           .ks-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

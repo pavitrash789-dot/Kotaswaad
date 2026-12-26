@@ -17,7 +17,7 @@ const CARD_TONES = [
   { bg: "var(--ks-cream)",    fg: "var(--ks-maroon)", sub: "var(--ks-ink-muted)", action: "var(--ks-maroon)", border: "2.5px solid var(--ks-maroon)" },
 ];
 
-const UNIQUE_INITIAL_ART = ["pyaz-kachori", "samosa", "mawa-kachori", "bhujia", "coriander", "sev"];
+const UNIQUE_INITIAL_ART = ["pyaz-kachori", "samosa", "mawa-kachori", "bhujia", "sev", "sev"];
 
 function artForShop(shop, idx) {
   if (idx < UNIQUE_INITIAL_ART.length) return UNIQUE_INITIAL_ART[idx];

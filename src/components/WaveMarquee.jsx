@@ -20,6 +20,7 @@ export default function WaveMarquee() {
       />
       <div
         className="ks-marquee"
+        role="region"
         aria-label="Crispy, Teekha, Asli Kota"
         style={{
           background: "var(--ks-maroon)",

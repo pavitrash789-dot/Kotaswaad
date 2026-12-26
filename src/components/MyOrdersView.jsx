@@ -77,7 +77,7 @@ export default function MyOrdersView({
             No orders yet
           </h2>
           <p className="ks-body" style={{ color: "var(--ks-ink-muted)", margin: "0 auto 24px" }}>
-            Start a bag across any of Kota's 19 snack shops.
+            Start a cart across any of Kota's 19 snack shops.
           </p>
           <Button variant="primary" size="lg" onClick={onShop}>Explore 19 shops</Button>
         </div>
@@ -106,11 +106,8 @@ export default function MyOrdersView({
                       <span style={{ background: meta.bg, color: meta.color, borderRadius: 999, padding: "4px 12px", fontSize: "0.8125rem", fontWeight: 700, border: "1.5px solid var(--ks-maroon)" }}>
                         {meta.label}
                       </span>
-                      <span style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--ks-ink-muted)" }}>
-                        Payment: {payStatus}
-                      </span>
                     </div>
-                    <div style={{ fontSize: "0.92rem", color: "var(--ks-ink-muted)", marginTop: 4 }}>
+                    <div style={{ fontSize: "0.9rem", color: "var(--ks-ink-muted)", marginTop: 4 }}>
                       {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                       {o.paymentDetails?.utr ? ` · UTR ${o.paymentDetails.utr}` : ""}
                     </div>

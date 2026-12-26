@@ -38,7 +38,7 @@
 
 Until a shop has its own real photo, the redesigned UI renders a **bold colour block with large shop typography and snack SVG art** (zero repeated photos).
 
-- **Already exists:** `public/shops/jai-ambe.jpg` *(convert to WebP in Stage 4; keep original aspect).*
+- **Already exists:** `public/shops/jai-ambe.jpg` *(converted to `public/shops/jai-ambe.webp`, 68 KB; kept original `.jpg` backup).*
 - **Still needed (18 shops):** Shoot either the **real shopfront** or the shop's **signature snack plate** — `4:3` (960×720), eye-level or `35°`, clean natural light:
 
 1. `bhilwara.webp` — Bhilwara Kachori & Namkin Bhandar (Khasta Kachori / Hing Dal)

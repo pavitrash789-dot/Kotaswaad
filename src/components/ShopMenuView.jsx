@@ -8,13 +8,15 @@ function artForShop(shop) {
   return "sev";
 }
 
-function itemArt(name) {
+function itemArt(name, idx = 0) {
   const n = String(name || "").toLowerCase();
   if (n.includes("mawa")) return "mawa-kachori";
   if (n.includes("samosa")) return "samosa";
   if (n.includes("kachori")) return "pyaz-kachori";
-  if (n.includes("sev") || n.includes("bhujia")) return "sev";
-  return "bhujia";
+  if (n.includes("sev")) return "sev";
+  if (n.includes("spicy") || n.includes("chilli") || n.includes("mirch") || n.includes("ratlami") || n.includes("lahsun") || n.includes("teekha")) return "chilli";
+  if (n.includes("pudina") || n.includes("podina") || n.includes("palak") || n.includes("hara") || n.includes("methi") || n.includes("coriander") || n.includes("dhaniya")) return "coriander";
+  return idx % 2 === 0 ? "bhujia" : "sev";
 }
 
 /**
@@ -109,7 +111,7 @@ export default function ShopMenuView({ shop, cart, onBack, onAdd, onChangeQty, c
             >
               <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                 <div style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true">
-                  <SnackIcon name={itemArt(p.name)} size={48} />
+                  <SnackIcon name={itemArt(p.name, idx)} size={48} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>

@@ -41,7 +41,7 @@ export default function CheckoutView({
   return (
     <section className="ks-container" style={{ maxWidth: 680, paddingTop: "32px", paddingBottom: "96px" }}>
       <button type="button" onClick={onBack} className="ks-btn ks-btn-ghost ks-btn-sm" style={{ marginBottom: 16, paddingLeft: 0 }}>
-        <ArrowLeft size={17} strokeWidth={2.6} /> Back to bag
+        <ArrowLeft size={17} strokeWidth={2.6} /> Back to cart
       </button>
 
       <h1 className="ks-section-title" style={{ color: "var(--ks-maroon)", fontSize: "clamp(2.25rem, 5vw, 3.4rem)", marginBottom: 22 }}>
@@ -258,7 +258,7 @@ export default function CheckoutView({
             <p style={{ margin: "6px 0 0 26px", fontSize: "0.92rem", color: "#3B1216" }}>
               {grandTotal > codLimit
                 ? `Orders above ₹${codLimit} require UPI payment.`
-                : `₹${codAdvance} (30%) advance booking; ₹${codDueOnDelivery} cash on delivery.`}
+                : `₹${codAdvance > 0 ? codAdvance : Math.round(grandTotal * 0.3)} (30%) advance booking; ₹${codDueOnDelivery > 0 ? codDueOnDelivery : grandTotal - Math.round(grandTotal * 0.3)} cash on delivery.`}
             </p>
           </label>
         </div>
