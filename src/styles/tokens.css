@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Kota Swaad — Lehariya Design Tokens (Stage 1)
-   Flat colour blocking · Baloo 2 + Mukta · Pill buttons · 28px card corners
+   Kota Swaad — Lehariya Design Tokens
+   Flat colour blocking, Baloo 2 + Mukta, pill buttons, crisp white canvas
    CONTRAST RULE: Never put Chilli (#C8321F) text on Marigold (#FFB31A).
    ========================================================================== */
 
@@ -14,18 +14,18 @@
   --ks-chilli-hover: #A82616;
   --ks-teal: #1F5C63;
   --ks-teal-deep: #154247;
-  --ks-cream: #FFF6E5;
-  --ks-cream-dark: #F3E5C8;
+  --ks-cream: #FFFFFF;        /* Crisp true-white page ground (avoids default beige) */
+  --ks-cream-dark: #F5EFE4;   /* Subtle warm tint for selected wells & borders only */
   --ks-white: #FFFFFF;
 
   /* Derived High-Contrast Supporting Tones (WCAG AA checked) */
-  --ks-ink: #5E1A20;          /* On cream: ~10.6:1 · On marigold: ~6.1:1 */
-  --ks-ink-body: #3B1216;     /* Primary body copy on cream/white */
-  --ks-ink-muted: #703A3F;    /* Secondary text on cream: ~6.7:1 (never thin grey) */
-  --ks-on-dark: #FFF6E5;      /* Text on maroon / teal */
+  --ks-ink: #5E1A20;          /* On white: ~11.4:1; on marigold: ~6.1:1 */
+  --ks-ink-body: #3B1216;     /* Primary body copy on white */
+  --ks-ink-muted: #703A3F;    /* Secondary text on white: ~7.2:1 */
+  --ks-on-dark: #FFFFFF;      /* Text on maroon / teal */
   --ks-on-teal-muted: #D5E8EA;/* Secondary text on teal */
   --ks-on-chilli: #FFFFFF;    /* Button text on chilli: ~5.4:1 */
-  --ks-border-warm: #E5CFA7;
+  --ks-border-warm: #E2D5C0;
 
   /* Typography */
   --ks-font-display: 'Baloo 2', system-ui, -apple-system, sans-serif;
