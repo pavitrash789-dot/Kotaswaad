@@ -1,15 +1,12 @@
 import React from "react";
 import { MapPin } from "lucide-react";
 import WaveDivider from "./ui/WaveDivider.jsx";
-import { useReveal } from "./ui/useReveal.js";
 
 /**
  * S9 — Our Story: full Lehariya teal block with a Kota Heritage Postal Stamp emblem
  * featuring crisp Lehariya waves and a real MapPin icon.
  */
 export default function OurStory() {
-  const reveal = useReveal();
-
   return (
     <div id="our-story" style={{ background: "var(--ks-cream)" }}>
       <WaveDivider
@@ -20,8 +17,7 @@ export default function OurStory() {
       />
 
       <section
-        ref={reveal.ref}
-        className={`ks-section ${reveal.className}`}
+        className="ks-section"
         style={{
           background: "var(--ks-teal)",
           color: "var(--ks-cream)",
@@ -98,7 +94,7 @@ export default function OurStory() {
 
                 <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--ks-font-display)", fontWeight: 700, fontSize: "1.1rem" }}>
                   <MapPin size={18} strokeWidth={2.6} />
-                  <span>Kota · 324005</span>
+                  <span>Kota 324005</span>
                 </div>
               </div>
             </div>

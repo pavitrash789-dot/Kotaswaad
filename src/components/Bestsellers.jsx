@@ -1,6 +1,5 @@
 import React from "react";
 import { Plus, Minus } from "lucide-react";
-import { useReveal } from "./ui/useReveal.js";
 import SnackIcon from "./icons/SnackArt.jsx";
 
 /**
@@ -55,7 +54,7 @@ const ITEMS = [
     unit: "250g",
     price: 170,
     art: "bhujia",
-    bg: "var(--ks-white)",
+    bg: "var(--ks-cream-dark)",
     fg: "var(--ks-maroon)",
     sub: "var(--ks-ink-muted)",
     btnBg: "var(--ks-maroon)",
@@ -65,12 +64,9 @@ const ITEMS = [
 ];
 
 export default function Bestsellers({ cart, onAdd, onChangeQty, currency }) {
-  const reveal = useReveal();
-
   return (
     <section
-      ref={reveal.ref}
-      className={`ks-section ${reveal.className}`}
+      className="ks-section"
       style={{ background: "var(--ks-cream)" }}
     >
       <div className="ks-container">

@@ -1,6 +1,5 @@
 import React from "react";
 import WaveDivider from "./ui/WaveDivider.jsx";
-import { useReveal } from "./ui/useReveal.js";
 import { StorefrontIcon, SharedBagIcon, PriceShieldIcon, UpiCardIcon } from "./icons/SnackArt.jsx";
 
 /**
@@ -16,14 +15,11 @@ const BADGES = [
 ];
 
 export default function TrustBadges() {
-  const reveal = useReveal();
-
   return (
     <div style={{ background: "var(--ks-cream)" }}>
       <WaveDivider topColor="var(--ks-cream)" bottomColor="var(--ks-maroon)" height={44} />
       <section
-        ref={reveal.ref}
-        className={`ks-section ${reveal.className}`}
+        className="ks-section"
         style={{
           background: "var(--ks-maroon)",
           color: "var(--ks-cream)",

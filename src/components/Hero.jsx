@@ -1,5 +1,4 @@
 import React from "react";
-import { ArrowRight } from "lucide-react";
 import Button from "./ui/Button.jsx";
 import { PyazKachori, Samosa, Chilli, Coriander } from "./icons/SnackArt.jsx";
 
@@ -25,9 +24,9 @@ export default function Hero({ onOrderNow }) {
         {/* Left: Giant Headline + 1 Line + 1 Primary Button */}
         <div style={{ position: "relative", zIndex: 3 }}>
           <h1 className="ks-hero-title">
-            Asli Kota.
+            Asli Kota,
             <br />
-            Ab ghar pe.
+            ab ghar pe
           </h1>
 
           <p
@@ -44,8 +43,7 @@ export default function Hero({ onOrderNow }) {
           </p>
 
           <Button variant="primary" size="lg" onClick={onOrderNow}>
-            <span>Order Now</span>
-            <ArrowRight size={20} strokeWidth={2.8} />
+            Order Now
           </Button>
         </div>
 

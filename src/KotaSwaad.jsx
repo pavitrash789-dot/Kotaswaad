@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { ShoppingBag, ArrowRight } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import {
   ENRICHED_SHOPS,
   COD_LIMIT as CATALOG_COD_LIMIT,
@@ -757,7 +757,7 @@ export default function KotaSwaad() {
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "var(--ks-font-display)", fontWeight: 700, fontSize: "1rem" }}>
             <ShoppingBag size={18} strokeWidth={2.5} color="var(--ks-marigold)" />
-            <span className="ks-tabular">{cartCount} · {currency(cartTotal)}</span>
+            <span className="ks-tabular">{cartCount} {cartCount === 1 ? "item" : "items"} — {currency(cartTotal)}</span>
           </div>
           <button
             type="button"
@@ -765,7 +765,7 @@ export default function KotaSwaad() {
             className="ks-btn ks-btn-primary ks-btn-sm"
             style={{ minHeight: 40, paddingInline: 16 }}
           >
-            View Cart <ArrowRight size={15} strokeWidth={2.8} />
+            View Cart
           </button>
         </div>
       )}

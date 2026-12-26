@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Plus, Minus } from "lucide-react";
-import { useReveal } from "./ui/useReveal.js";
 
 /**
  * S11 — Left-aligned 2-column FAQ accordion on cream #FFF6E5 with crisp maroon rules
@@ -31,13 +30,11 @@ const FAQS = [
 
 export default function FaqSection() {
   const [openIdx, setOpenIdx] = useState(0);
-  const reveal = useReveal();
 
   return (
     <section
       id="faq-section"
-      ref={reveal.ref}
-      className={`ks-section ${reveal.className}`}
+      className="ks-section"
       style={{ background: "var(--ks-cream)" }}
     >
       <div className="ks-container ks-faq-grid">

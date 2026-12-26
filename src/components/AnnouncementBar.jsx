@@ -5,8 +5,8 @@ import React from "react";
  */
 export default function AnnouncementBar({ isFirstOrder }) {
   const message = isFirstOrder
-    ? "19 Kota shops · 10% off first order"
-    : "19 Kota snack shops, one shared cart";
+    ? "10% off your first order from 19 Kota shops"
+    : "Order from 19 Kota snack shops in one shared cart";
 
   return (
     <div

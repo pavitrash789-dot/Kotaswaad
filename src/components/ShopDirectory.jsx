@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import { Search, X, ArrowRight } from "lucide-react";
+import { Search, X } from "lucide-react";
 import Button from "./ui/Button.jsx";
-import { useReveal } from "./ui/useReveal.js";
 import SnackIcon from "./icons/SnackArt.jsx";
 
 /**
@@ -14,7 +13,7 @@ const CARD_TONES = [
   { bg: "var(--ks-maroon)",   fg: "var(--ks-cream)",  sub: "#F0D5B2", action: "var(--ks-cream)" },
   { bg: "var(--ks-teal)",     fg: "var(--ks-cream)",  sub: "var(--ks-on-teal-muted)", action: "var(--ks-cream)" },
   { bg: "var(--ks-marigold)", fg: "var(--ks-maroon)", sub: "#4A151A", action: "var(--ks-maroon)" },
-  { bg: "var(--ks-cream)",    fg: "var(--ks-maroon)", sub: "var(--ks-ink-muted)", action: "var(--ks-maroon)", border: "2.5px solid var(--ks-maroon)" },
+  { bg: "var(--ks-cream-dark)", fg: "var(--ks-maroon)", sub: "var(--ks-ink-muted)", action: "var(--ks-maroon)", border: "2.5px solid var(--ks-maroon)" },
 ];
 
 const UNIQUE_INITIAL_ART = ["pyaz-kachori", "samosa", "mawa-kachori", "bhujia", "sev", "sev"];
@@ -37,7 +36,6 @@ export default function ShopDirectory({
   onReset,
 }) {
   const [showAll, setShowAll] = useState(false);
-  const reveal = useReveal();
 
   const isFiltered = query.trim().length > 0 || activeCategory !== "all";
   const visibleShops = isFiltered || showAll ? shops : shops.slice(0, 6);
@@ -46,14 +44,13 @@ export default function ShopDirectory({
   return (
     <section
       id="shops-section"
-      ref={reveal.ref}
-      className={`ks-section ${reveal.className}`}
+      className="ks-section"
       style={{ background: "var(--ks-cream)", paddingTop: "clamp(1.5rem, 3vw, 2.5rem)" }}
     >
       <div className="ks-container">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 22 }}>
-          <h2 className="ks-section-title" style={{ color: "var(--ks-maroon)" }}>
-            19 shops. One cart.
+          <h2 className="ks-section-title" style={{ color: "var(--ks-maroon)", fontSize: "clamp(2rem, 4.6vw, 3.75rem)", maxWidth: "16ch" }}>
+            Order from 19 Kota shops in one cart
           </h2>
           <p className="ks-body" style={{ color: "var(--ks-ink-muted)", margin: 0, maxWidth: "30ch" }}>
             Search by shop, snack or area. Mix items across counters.
@@ -181,8 +178,8 @@ export default function ShopDirectory({
                     <span className="ks-shop-meta" style={{ color: tone.sub }}>
                       {shop.neighborhood} · {shop.products?.length || 0} items
                     </span>
-                    <span className="ks-shop-cta" style={{ color: tone.action }}>
-                      View menu <ArrowRight size={15} strokeWidth={2.6} />
+                    <span className="ks-shop-cta" style={{ color: tone.action, textDecoration: "underline", textUnderlineOffset: 4 }}>
+                      View menu
                     </span>
                   </div>
 

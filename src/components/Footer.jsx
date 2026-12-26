@@ -1,5 +1,4 @@
 import React from "react";
-import { ArrowRight } from "lucide-react";
 import Button from "./ui/Button.jsx";
 import WaveDivider from "./ui/WaveDivider.jsx";
 
@@ -35,8 +34,7 @@ export default function Footer({ onOrderNow, onNavigateSection, onOpenOrders, on
                 Build one shared cart across 19 local snack counters.
               </p>
               <Button variant="primary" size="lg" onClick={onOrderNow}>
-                <span>Order Now</span>
-                <ArrowRight size={20} strokeWidth={2.8} />
+                Order Now
               </Button>
             </div>
           </section>
@@ -134,7 +132,7 @@ export default function Footer({ onOrderNow, onNavigateSection, onOpenOrders, on
             }}
           >
             <span>© {new Date().getFullYear()} Kota Swaad</span>
-            <span>Kota, Rajasthan · India</span>
+            <span>Kota, Rajasthan, India</span>
           </div>
         </div>
       </footer>

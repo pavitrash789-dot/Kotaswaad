@@ -52,13 +52,16 @@ export default function WaveMarquee() {
             >
               <span>{word}</span>
               <span
+                aria-hidden="true"
                 style={{
-                  width: 9,
-                  height: 9,
-                  borderRadius: "50%",
+                  width: 4,
+                  height: 22,
+                  borderRadius: 2,
                   background: "var(--ks-cream)",
                   display: "inline-block",
+                  transform: "skewX(-22deg)",
                   flexShrink: 0,
+                  opacity: 0.75,
                 }}
               />
             </span>
