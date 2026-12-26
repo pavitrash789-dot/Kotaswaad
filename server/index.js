@@ -250,37 +250,56 @@ if (SMTP_USER && SMTP_PASS) {
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const OTP_FROM = process.env.OTP_FROM || "Kota Swaad <onboarding@resend.dev>";
+const EMAIL_PROVIDER = String(process.env.EMAIL_PROVIDER || "").trim().toLowerCase();
+const ACTIVE_EMAIL_PROVIDER =
+  EMAIL_PROVIDER === "resend" && RESEND_API_KEY
+    ? "resend"
+    : EMAIL_PROVIDER === "smtp" && smtpTransporter
+    ? "smtp"
+    : RESEND_API_KEY
+    ? "resend"
+    : smtpTransporter
+    ? "smtp"
+    : "none";
+
+async function sendViaSmtp({ to, subject, html }) {
+  await smtpTransporter.sendMail({
+    from: SMTP_FROM || `Kota Swaad <${SMTP_USER}>`,
+    to,
+    subject,
+    html,
+  });
+  return { provider: "smtp" };
+}
+
+async function sendViaResend({ to, subject, html }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ from: OTP_FROM, to: [to], subject, html }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const raw = body.message || `HTTP ${res.status}`;
+    if (raw.includes("testing emails")) {
+      throw new Error(
+        `Resend free mode only delivers to your verified Resend account email. To send real emails to ${to}, set EMAIL_PROVIDER=smtp in .env (Gmail SMTP) or verify your domain at resend.com/domains.`
+      );
+    }
+    throw new Error(`Email delivery failed: ${raw}`);
+  }
+  return { provider: "resend" };
+}
 
 async function sendEmail({ to, subject, html }) {
-  if (smtpTransporter) {
-    await smtpTransporter.sendMail({
-      from: SMTP_FROM || `Kota Swaad <${SMTP_USER}>`,
-      to,
-      subject,
-      html,
-    });
-    return { provider: "smtp" };
+  if (ACTIVE_EMAIL_PROVIDER === "resend") {
+    return sendViaResend({ to, subject, html });
   }
-  if (RESEND_API_KEY) {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ from: OTP_FROM, to: [to], subject, html }),
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      const raw = body.message || `HTTP ${res.status}`;
-      if (raw.includes("testing emails")) {
-        throw new Error(
-          `Resend free mode only delivers to your verified Resend account email. To send real emails to ${to}, configure Gmail SMTP in .env or verify your domain at resend.com/domains.`
-        );
-      }
-      throw new Error(`Email delivery failed: ${raw}`);
-    }
-    return { provider: "resend" };
+  if (ACTIVE_EMAIL_PROVIDER === "smtp") {
+    return sendViaSmtp({ to, subject, html });
   }
   throw new Error("No email service configured. Please set RESEND_API_KEY or SMTP credentials in .env.");
 }
@@ -1070,8 +1089,10 @@ app.get("*", (_req, res) => res.sendFile(path.join(DIST, "index.html")));
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`Kota Swaad server running at http://localhost:${PORT}`);
-  if (!smtpTransporter && !RESEND_API_KEY) {
+  if (ACTIVE_EMAIL_PROVIDER === "none") {
     console.warn("WARNING: Neither SMTP nor RESEND_API_KEY is configured — OTP and order confirmation emails will fail until set in .env.");
+  } else {
+    console.log(`Email provider: ${ACTIVE_EMAIL_PROVIDER === "resend" ? `Resend API (${OTP_FROM})` : `SMTP (${SMTP_USER})`}`);
   }
   if (manualUpiEnabled()) {
     console.log(`Manual UPI enabled (${PAYEE_NAME} · ${UPI_ID})`);
