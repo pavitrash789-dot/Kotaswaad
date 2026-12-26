@@ -372,11 +372,49 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
+    .status-PENDING_PAYMENT { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); color: #FBBF24; }
+    .status-VERIFICATION_PENDING { background: rgba(139, 92, 246, 0.18); border: 1px solid rgba(139, 92, 246, 0.4); color: #C4B5FD; }
+    .status-PAYMENT_REJECTED { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.4); color: #FCA5A5; }
+    .status-PAID { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.4); color: #34D399; }
     .status-received { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); color: #FBBF24; }
     .status-preparing { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.35); color: #60A5FA; }
     .status-dispatched { background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.35); color: #A78BFA; }
     .status-delivered { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #34D399; }
     .status-cancelled { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #F87171; }
+
+    .btn-approve {
+      background: #10B981;
+      border: 1px solid #059669;
+      color: #052E16;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    .btn-approve:hover { filter: brightness(1.08); }
+    .btn-reject {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #FCA5A5;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-reject:hover { background: #EF4444; color: #FFF; }
+    .proof-thumb {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #353C4A;
+      cursor: zoom-in;
+      background: #111317;
+    }
 
     .order-date { color: var(--text-muted); font-size: 13px; }
     .order-actions { display: flex; align-items: center; gap: 10px; }
@@ -654,12 +692,41 @@
           <span class="tab-badge" id="badge-orders-count">0</span>
         </button>
 
+        <button id="nav-btn-upi" class="tab-btn" onclick="switchNavSection('upi')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>Pending UPI Payments</span>
+          <span class="tab-badge" id="badge-upi-pending" style="background:rgba(245,158,11,0.25);color:#FBBF24;">0</span>
+        </button>
+
         <button id="nav-btn-payments" class="tab-btn" onclick="switchNavSection('payments')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
           <span>Payments Ledger & Records</span>
           <span class="tab-badge" id="badge-payments-amount">₹0</span>
         </button>
       </div>
+
+      <!-- ==================== PENDING UPI VERIFICATION SECTION ==================== -->
+      <section id="section-upi" style="display: none;">
+        <div class="stats-grid">
+          <div class="stat-card amber">
+            <div class="stat-label">Awaiting Verification</div>
+            <div class="stat-val" id="stat-upi-pending-count" style="color: #FBBF24;">0</div>
+            <div class="stat-sub">UTR submitted by customers</div>
+          </div>
+          <div class="stat-card disp">
+            <div class="stat-label">Pending Amount</div>
+            <div class="stat-val" id="stat-upi-pending-amount" style="color: #C4B5FD;">₹0</div>
+            <div class="stat-sub">Verify in your bank / UPI app first</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Approved UPI Revenue</div>
+            <div class="stat-val" id="stat-upi-approved-rev" style="color: #34D399;">₹0</div>
+            <div class="stat-sub"><span id="stat-upi-approved-count">0</span> verified payments</div>
+          </div>
+        </div>
+
+        <div class="orders-wrapper" id="upi-pending-container"></div>
+      </section>
 
       <!-- ==================== ORDERS SECTION ==================== -->
       <section id="section-orders">
@@ -712,6 +779,10 @@
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <div class="filter-pills">
               <button class="pill active" data-filter="all">All Orders (<span id="count-all">0</span>)</button>
+              <button class="pill" data-filter="PENDING_PAYMENT">Pending Payment (<span id="count-PENDING_PAYMENT">0</span>)</button>
+              <button class="pill" data-filter="VERIFICATION_PENDING">Verify UPI (<span id="count-VERIFICATION_PENDING">0</span>)</button>
+              <button class="pill" data-filter="PAYMENT_REJECTED">Rejected (<span id="count-PAYMENT_REJECTED">0</span>)</button>
+              <button class="pill" data-filter="PAID">Paid (<span id="count-PAID">0</span>)</button>
               <button class="pill" data-filter="received">Received (<span id="count-received">0</span>)</button>
               <button class="pill" data-filter="preparing">Preparing (<span id="count-preparing">0</span>)</button>
               <button class="pill" data-filter="dispatched">Dispatched (<span id="count-dispatched">0</span>)</button>
@@ -771,6 +842,7 @@
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <div class="filter-pills">
               <button class="pill active" data-pay-provider="all">All Channels</button>
+              <button class="pill" data-pay-provider="upi_manual">📱 Manual UPI</button>
               <button class="pill" data-pay-provider="razorpay">⚡ Razorpay Online</button>
               <button class="pill" data-pay-provider="cod">💵 Cash on Delivery</button>
             </div>
@@ -832,6 +904,34 @@
     </div>
   </div>
 
+  <!-- ==================== REJECT UPI MODAL ==================== -->
+  <div id="reject-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 460px; background: #181B20; color: #F3F4F6; border: 1px solid #353C4A;">
+      <h3 style="font-size: 18px; margin-bottom: 6px; color: #FCA5A5;">Reject UPI Payment</h3>
+      <p style="font-size: 13px; color: #9CA3AF; margin-bottom: 14px;">
+        Order <strong id="reject-order-label" style="color: #E8B84B;"></strong> — tell the customer why so they can resubmit a valid UTR or screenshot.
+      </p>
+      <label style="display:block;font-size:12px;font-weight:700;color:#D1D5DB;margin-bottom:6px;">Rejection Reason (required)</label>
+      <textarea id="reject-reason-input" rows="3" placeholder="e.g. UTR not found in bank statement, amount mismatch, blurry screenshot..." style="width:100%;background:#111317;border:1px solid #323846;border-radius:8px;padding:10px 12px;color:#FFF;font-size:13.5px;resize:vertical;margin-bottom:14px;"></textarea>
+      <div id="reject-error" style="display:none;color:#FCA5A5;font-size:12.5px;margin-bottom:12px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn-action" onclick="closeRejectModal()">Cancel</button>
+        <button class="btn-reject" id="btn-confirm-reject" onclick="confirmRejectUpi()">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREENSHOT LIGHTBOX MODAL ==================== -->
+  <div id="proof-modal" class="modal-overlay" onclick="if(event.target===this) closeProofModal()">
+    <div class="modal-card" style="max-width: 720px; background: #111317; color: #FFF; border: 1px solid #353C4A; text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong id="proof-modal-title" style="color:#E8B84B;">Payment Screenshot</strong>
+        <button class="btn-action" onclick="closeProofModal()">Close</button>
+      </div>
+      <img id="proof-modal-img" src="" alt="UPI payment proof" style="max-width:100%;max-height:72vh;border-radius:6px;border:1px solid #282D37;">
+    </div>
+  </div>
+
   <!-- Audio Chime Generator -->
   <script>
     function playOrderChime() {
@@ -856,9 +956,11 @@
 
   <!-- Main Dashboard Script -->
   <script>
-    let activeSection = "orders"; // "orders" or "payments"
+    let activeSection = "orders"; // "orders" | "upi" | "payments"
     let currentOrders = [];
     let currentPayments = [];
+    let pendingUpiList = [];
+    let rejectTargetOrderId = null;
     let activeFilter = "all";
     let activePayProvider = "all";
     let searchQuery = "";
@@ -903,26 +1005,26 @@
       if (soundEnabled) playOrderChime();
     });
 
-    // View Switching: Orders vs Payments
+    // View Switching: Orders vs Pending UPI vs Payments
     function switchNavSection(section) {
       activeSection = section;
       const ordersSec = document.getElementById("section-orders");
+      const upiSec = document.getElementById("section-upi");
       const paymentsSec = document.getElementById("section-payments");
       const btnOrders = document.getElementById("nav-btn-orders");
+      const btnUpi = document.getElementById("nav-btn-upi");
       const btnPayments = document.getElementById("nav-btn-payments");
 
-      if (section === "orders") {
-        ordersSec.style.display = "block";
-        paymentsSec.style.display = "none";
-        btnOrders.classList.add("active");
-        btnPayments.classList.remove("active");
-      } else {
-        ordersSec.style.display = "none";
-        paymentsSec.style.display = "block";
-        btnOrders.classList.remove("active");
-        btnPayments.classList.add("active");
-        renderPayments();
-      }
+      ordersSec.style.display = section === "orders" ? "block" : "none";
+      upiSec.style.display = section === "upi" ? "block" : "none";
+      paymentsSec.style.display = section === "payments" ? "block" : "none";
+
+      btnOrders.classList.toggle("active", section === "orders");
+      btnUpi.classList.toggle("active", section === "upi");
+      btnPayments.classList.toggle("active", section === "payments");
+
+      if (section === "upi") renderPendingUpi();
+      if (section === "payments") renderPayments();
     }
 
     // Authentication Check on Startup
@@ -1020,13 +1122,14 @@
       }
 
       try {
-        const [statsRes, ordersRes, paymentsRes] = await Promise.all([
+        const [statsRes, ordersRes, paymentsRes, upiRes] = await Promise.all([
           fetch("/api/stats"),
           fetch("/api/orders"),
           fetch("/api/payments"),
+          fetch("/api/payments/pending-upi"),
         ]);
 
-        if (statsRes.status === 401 || ordersRes.status === 401 || paymentsRes.status === 401) {
+        if (statsRes.status === 401 || ordersRes.status === 401 || paymentsRes.status === 401 || upiRes.status === 401) {
           showLogin();
           return;
         }
@@ -1034,13 +1137,16 @@
         const stats = await statsRes.json();
         const ordersData = await ordersRes.json();
         const paymentsData = await paymentsRes.json();
+        const upiData = await upiRes.json();
 
         updateStats(stats);
 
         const newOrders = ordersData.orders || [];
+        const newPendingUpi = upiData.pending || [];
         if (initialLoadDone && soundEnabled) {
           const hasNew = newOrders.some(o => !knownOrderIds.has(o.id));
-          if (hasNew) playOrderChime();
+          const hasNewUpi = newPendingUpi.length > pendingUpiList.length;
+          if (hasNew || hasNewUpi) playOrderChime();
         }
 
         knownOrderIds = new Set(newOrders.map(o => o.id));
@@ -1048,11 +1154,14 @@
 
         currentOrders = newOrders;
         currentPayments = paymentsData.payments || [];
+        pendingUpiList = newPendingUpi;
 
         document.getElementById("badge-orders-count").textContent = currentOrders.length;
-        document.getElementById("badge-payments-amount").textContent = "₹" + (stats.onlineRevenue || 0).toLocaleString("en-IN");
+        document.getElementById("badge-upi-pending").textContent = pendingUpiList.length;
+        document.getElementById("badge-payments-amount").textContent = "₹" + ((stats.onlineRevenue || 0) + (stats.upiManualRevenue || 0)).toLocaleString("en-IN");
 
         renderOrders();
+        renderPendingUpi();
         renderPayments();
       } catch (err) {
         console.error("Failed to load dashboard data:", err);
@@ -1070,20 +1179,30 @@
       document.getElementById("stat-today-orders").textContent = stats.todayOrders || 0;
 
       const sc = stats.statusCounts || {};
-      const activeCount = (sc.received || 0) + (sc.preparing || 0);
+      const activeCount = (sc.PAID || 0) + (sc.received || 0) + (sc.preparing || 0);
       document.getElementById("stat-active-orders").textContent = activeCount;
       document.getElementById("stat-dispatched-orders").textContent = sc.dispatched || 0;
       document.getElementById("stat-delivered-orders").textContent = sc.delivered || 0;
 
       document.getElementById("count-all").textContent = stats.totalOrders || 0;
+      document.getElementById("count-PENDING_PAYMENT").textContent = sc.PENDING_PAYMENT || 0;
+      document.getElementById("count-VERIFICATION_PENDING").textContent = sc.VERIFICATION_PENDING || 0;
+      document.getElementById("count-PAYMENT_REJECTED").textContent = sc.PAYMENT_REJECTED || 0;
+      document.getElementById("count-PAID").textContent = sc.PAID || 0;
       document.getElementById("count-received").textContent = sc.received || 0;
       document.getElementById("count-preparing").textContent = sc.preparing || 0;
       document.getElementById("count-dispatched").textContent = sc.dispatched || 0;
       document.getElementById("count-delivered").textContent = sc.delivered || 0;
       document.getElementById("count-cancelled").textContent = sc.cancelled || 0;
 
+      // UPI stats
+      document.getElementById("stat-upi-pending-count").textContent = stats.upiPendingCount || 0;
+      document.getElementById("stat-upi-pending-amount").textContent = "₹" + (stats.upiPendingAmount || 0).toLocaleString("en-IN");
+      document.getElementById("stat-upi-approved-rev").textContent = "₹" + (stats.upiManualRevenue || 0).toLocaleString("en-IN");
+      document.getElementById("stat-upi-approved-count").textContent = stats.upiTransactions || 0;
+
       // Payments stats
-      const totalCollected = (stats.onlineRevenue || 0) + (stats.codCollected || 0);
+      const totalCollected = (stats.onlineRevenue || 0) + (stats.upiManualRevenue || 0) + (stats.codCollected || 0);
       document.getElementById("stat-pay-total").textContent = "₹" + totalCollected.toLocaleString("en-IN");
       document.getElementById("stat-pay-online").textContent = "₹" + (stats.onlineRevenue || 0).toLocaleString("en-IN");
       document.getElementById("stat-pay-online-count").textContent = stats.onlineTransactions || 0;
@@ -1161,16 +1280,159 @@
       ordersContainer.innerHTML = filtered.map(order => createOrderCardHtml(order)).join("");
     }
 
+    // Render Pending UPI Verification Queue
+    function renderPendingUpi() {
+      const container = document.getElementById("upi-pending-container");
+      if (!container) return;
+      if (pendingUpiList.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:16px;font-weight:700;color:#FFF;">All caught up!</div>
+            <div style="font-size:13px;margin-top:4px;">No manual UPI payments are waiting for verification right now.</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = pendingUpiList.map(item => {
+        const subTime = item.submittedAt ? new Date(item.submittedAt).toLocaleString("en-IN", {
+          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        }) : "-";
+        const proofHtml = item.hasProof && item.proofUrl
+          ? `<img class="proof-thumb" src="${escapeHtml(item.proofUrl)}?t=${Date.now()}" alt="UPI Screenshot" onclick="openProofModal('${escapeHtml(item.proofUrl)}', '${escapeHtml(item.orderId)} · UTR ${escapeHtml(item.utr)}')">`
+          : `<div style="width:110px;height:110px;border-radius:8px;border:1px dashed #353C4A;display:flex;align-items:center;justify-content:center;color:#6B7280;font-size:11.5px;text-align:center;padding:8px;">No screenshot uploaded</div>`;
+
+        return `
+          <div class="order-card" style="border-color: rgba(139, 92, 246, 0.45);">
+            <div class="order-header">
+              <div>
+                <div class="order-id-group">
+                  <span class="order-id">${escapeHtml(item.orderId)}</span>
+                  <span class="badge-status status-VERIFICATION_PENDING">● VERIFICATION_PENDING</span>
+                  ${item.attemptCount > 1 ? `<span style="font-size:11.5px;color:#FBBF24;font-weight:700;">Attempt #${item.attemptCount}</span>` : ""}
+                </div>
+                <div class="order-date" style="margin-top:4px;">UTR submitted: ${subTime}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:22px;font-weight:800;color:#FFF;">₹${(item.amount || 0).toLocaleString("en-IN")}</div>
+                <div style="font-size:12px;color:#9CA3AF;">${item.itemsCount || 0} item(s)</div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+                ${proofHtml}
+                <div>
+                  <div style="font-size:12px;color:#9CA3AF;text-transform:uppercase;font-weight:700;letter-spacing:0.05em;">Customer</div>
+                  <div style="font-size:15px;font-weight:700;color:#FFF;">${escapeHtml(item.customerName)}</div>
+                  <div style="font-size:12.5px;color:#9CA3AF;">${escapeHtml(item.customerMobile)}${item.customerEmail ? " · " + escapeHtml(item.customerEmail) : ""}</div>
+
+                  <div style="margin-top:10px;font-size:12px;color:#9CA3AF;text-transform:uppercase;font-weight:700;letter-spacing:0.05em;">12-Digit UTR Number</div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                    <span style="font-family:monospace;font-size:17px;font-weight:800;color:var(--accent);letter-spacing:0.08em;">${escapeHtml(item.utr)}</span>
+                    <button class="btn-copy" onclick="copyText('${escapeHtml(item.utr)}')" title="Copy UTR">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-approve" onclick="approveUpi('${escapeHtml(item.orderId)}', ${Number(item.amount) || 0}, '${escapeHtml(item.utr)}')">✓ Approve (Mark PAID)</button>
+                <button class="btn-reject" onclick="openRejectModal('${escapeHtml(item.orderId)}')">✕ Reject</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function approveUpi(orderId, amount, utr) {
+      if (!confirm(`Confirm you received ₹${amount.toLocaleString("en-IN")} (UTR: ${utr}) in your UPI/bank account and mark Order #${orderId} as PAID?`)) return;
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/upi/approve`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          alert(data.error || "Could not approve payment.");
+          return;
+        }
+        fetchData(true);
+      } catch {
+        alert("Network error approving payment.");
+      }
+    }
+
+    function openRejectModal(orderId) {
+      rejectTargetOrderId = orderId;
+      document.getElementById("reject-order-label").textContent = orderId;
+      document.getElementById("reject-reason-input").value = "";
+      document.getElementById("reject-error").style.display = "none";
+      document.getElementById("reject-modal").style.display = "flex";
+    }
+
+    function closeRejectModal() {
+      rejectTargetOrderId = null;
+      document.getElementById("reject-modal").style.display = "none";
+    }
+
+    async function confirmRejectUpi() {
+      if (!rejectTargetOrderId) return;
+      const reason = document.getElementById("reject-reason-input").value.trim();
+      const errBox = document.getElementById("reject-error");
+      if (reason.length < 3) {
+        errBox.textContent = "Please enter a clear rejection reason (at least 3 characters).";
+        errBox.style.display = "block";
+        return;
+      }
+      const btn = document.getElementById("btn-confirm-reject");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(rejectTargetOrderId)}/upi/reject`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errBox.textContent = data.error || "Could not reject payment.";
+          errBox.style.display = "block";
+          return;
+        }
+        closeRejectModal();
+        fetchData(true);
+      } catch {
+        errBox.textContent = "Network error rejecting payment.";
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openProofModal(url, title) {
+      document.getElementById("proof-modal-title").textContent = title || "Payment Screenshot";
+      document.getElementById("proof-modal-img").src = `${url}?t=${Date.now()}`;
+      document.getElementById("proof-modal").style.display = "flex";
+    }
+
+    function closeProofModal() {
+      document.getElementById("proof-modal").style.display = "none";
+      document.getElementById("proof-modal-img").src = "";
+    }
+
     // Helper: Next Status
     function getNextStatus(curr) {
-      if (curr === "received") return "preparing";
+      if (curr === "PAID" || curr === "received") return "preparing";
       if (curr === "preparing") return "dispatched";
       if (curr === "dispatched") return "delivered";
       return null;
     }
 
     function getNextStatusLabel(curr) {
-      if (curr === "received") return "👨‍🍳 Start Preparing";
+      if (curr === "PAID" || curr === "received") return "👨‍🍳 Start Preparing";
       if (curr === "preparing") return "🚚 Dispatch Order";
       if (curr === "dispatched") return "✅ Mark Delivered";
       return null;
@@ -1195,11 +1457,25 @@
       `).join("");
 
       const pd = o.paymentDetails || {};
+      const isUpi = o.payment === "upi_manual" || pd.provider === "upi_manual";
       const isCod = o.payment === "cod" || pd.provider === "cod";
-      const paymentId = pd.razorpayPaymentId || `COD_${o.id}`;
+      const pStatus = o.paymentStatus || pd.status || (isCod ? "due_on_delivery" : isUpi ? "PENDING_PAYMENT" : "captured");
+      const paymentId = isUpi
+        ? (pd.utr ? `UTR ${pd.utr}` : `UPI_${o.id}`)
+        : (pd.razorpayPaymentId || `COD_${o.id}`);
 
       let paymentBadge = "";
-      if (isCod) {
+      if (isUpi) {
+        if (pStatus === "PAID") {
+          paymentBadge = `<span style="background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.35);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">✓ UPI PAID</span>`;
+        } else if (pStatus === "VERIFICATION_PENDING") {
+          paymentBadge = `<span style="background:rgba(139,92,246,0.18);color:#C4B5FD;border:1px solid rgba(139,92,246,0.4);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">⏳ VERIFICATION_PENDING</span>`;
+        } else if (pStatus === "PAYMENT_REJECTED") {
+          paymentBadge = `<span style="background:rgba(239,68,68,0.18);color:#FCA5A5;border:1px solid rgba(239,68,68,0.4);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">✕ PAYMENT_REJECTED</span>`;
+        } else {
+          paymentBadge = `<span style="background:rgba(245,158,11,0.15);color:#FBBF24;border:1px solid rgba(245,158,11,0.35);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">● PENDING_PAYMENT</span>`;
+        }
+      } else if (isCod) {
         const isCollected = pd.status === "collected" || o.status === "delivered";
         paymentBadge = isCollected
           ? `<span style="background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">✓ COD (FULL CASH COLLECTED)</span>`
@@ -1207,6 +1483,8 @@
       } else {
         paymentBadge = `<span style="background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">● VERIFIED ONLINE (Razorpay)</span>`;
       }
+      const isUpiPaid = isUpi && pStatus === "PAID";
+      const isUpiUnpaid = isUpi && pStatus !== "PAID";
 
       const waPhone = String(o.address?.mobile || "").replace(/\D/g, "");
       const waLink = waPhone.length >= 10
@@ -1303,21 +1581,49 @@
                 </div>
 
                 <div style="font-size:13px;color:#D1D5DB;margin-bottom:6px;">
-                  Channel: <strong>${isCod ? "Cash on Delivery" : "Razorpay Online"}</strong>
+                  Channel: <strong>${isUpi ? "Manual UPI" : isCod ? "Cash on Delivery" : "Razorpay Online"}</strong>
                 </div>
 
                 <div style="font-size:12.5px;color:#9CA3AF;margin-bottom:6px;">
-                  Method: <span style="color:#FFF;">${escapeHtml(pd.methodDetails || (isCod ? "Cash on Delivery" : "UPI / Cards / NetBanking"))}</span>
+                  Method: <span style="color:#FFF;">${escapeHtml(pd.methodDetails || (isUpi ? "Manual UPI Transfer" : isCod ? "Cash on Delivery" : "UPI / Cards / NetBanking"))}</span>
                 </div>
 
                 <div style="font-size:12.5px;color:#9CA3AF;margin-bottom:8px;">
                   Status: ${paymentBadge}
                 </div>
 
+                ${(pd.verifiedBy || o.verifiedBy) ? `
+                  <div style="font-size:11.5px;color:#9CA3AF;margin-bottom:6px;">
+                    Verified by <strong style="color:#E8B84B;">${escapeHtml(pd.verifiedBy || o.verifiedBy)}</strong>
+                    ${(pd.verifiedAt || o.verifiedAt) ? `· ${new Date(pd.verifiedAt || o.verifiedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}
+                  </div>
+                ` : ""}
+
+                ${(pd.rejectionReason || o.rejectionReason) ? `
+                  <div style="font-size:12px;color:#FCA5A5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:4px;padding:6px 8px;margin-bottom:8px;">
+                    Rejected: ${escapeHtml(pd.rejectionReason || o.rejectionReason)}
+                  </div>
+                ` : ""}
+
                 <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px dashed #282D37;">
                   <span style="font-size:12px;color:#9CA3AF;">Paid Amount:</span>
-                  <span style="font-weight:700;color:#FFF;font-size:14px;">₹${(isCod && pd.status !== 'collected' && o.status !== 'delivered' ? (o.codAdvance || 0) : (o.total || 0)).toLocaleString("en-IN")}</span>
+                  <span style="font-weight:700;color:#FFF;font-size:14px;">₹${(isUpiUnpaid ? 0 : (isCod && pd.status !== 'collected' && o.status !== 'delivered' ? (o.codAdvance || 0) : (o.total || 0))).toLocaleString("en-IN")}</span>
                 </div>
+
+                ${isUpi && pStatus === "VERIFICATION_PENDING" ? `
+                  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn-approve" style="flex:1;padding:7px 10px;font-size:12px;" onclick="approveUpi('${escapeHtml(o.id)}', ${Number(o.total) || 0}, '${escapeHtml(pd.utr || "")}')">✓ Approve</button>
+                    <button class="btn-reject" style="flex:1;padding:7px 10px;font-size:12px;" onclick="openRejectModal('${escapeHtml(o.id)}')">✕ Reject</button>
+                  </div>
+                ` : ""}
+
+                ${isUpi && pd.proof && pd.proof.filename ? `
+                  <div style="margin-top:8px;">
+                    <button onclick="openProofModal('/api/payments/proof/${encodeURIComponent(o.id)}', '${escapeHtml(o.id)} · UTR ${escapeHtml(pd.utr || "")}')" style="background:none;border:none;color:#C4B5FD;font-size:12px;cursor:pointer;padding:0;text-decoration:underline;">
+                      View Payment Screenshot ➔
+                    </button>
+                  </div>
+                ` : ""}
 
                 ${isCod && pd.status !== 'collected' && o.status !== 'delivered' ? `
                   <div style="margin-top:10px;">
@@ -1361,10 +1667,11 @@
           const q = paySearchQuery;
           const matchPayId = String(p.paymentId || "").toLowerCase().includes(q);
           const matchOrderId = String(p.orderId || "").toLowerCase().includes(q);
+          const matchUtr = String(p.utr || "").toLowerCase().includes(q);
           const matchName = String(p.customerName || "").toLowerCase().includes(q);
           const matchMobile = String(p.customerMobile || "").toLowerCase().includes(q);
           const matchMethod = String(p.methodDetails || "").toLowerCase().includes(q);
-          if (!matchPayId && !matchOrderId && !matchName && !matchMobile && !matchMethod) {
+          if (!matchPayId && !matchOrderId && !matchUtr && !matchName && !matchMobile && !matchMethod) {
             return false;
           }
         }
@@ -1388,8 +1695,14 @@
         }) : "-";
 
         let statusHtml = "";
-        if (p.status === "captured" || p.status === "collected") {
-          statusHtml = `<span style="background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.3);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">✓ VERIFIED</span>`;
+        if (p.status === "PAID" || p.status === "captured" || p.status === "collected") {
+          statusHtml = `<span style="background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.3);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">✓ PAID</span>`;
+        } else if (p.status === "VERIFICATION_PENDING") {
+          statusHtml = `<span style="background:rgba(139,92,246,0.18);color:#C4B5FD;border:1px solid rgba(139,92,246,0.4);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">⏳ VERIFY</span>`;
+        } else if (p.status === "PAYMENT_REJECTED") {
+          statusHtml = `<span style="background:rgba(239,68,68,0.18);color:#FCA5A5;border:1px solid rgba(239,68,68,0.4);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">✕ REJECTED</span>`;
+        } else if (p.status === "PENDING_PAYMENT") {
+          statusHtml = `<span style="background:rgba(245,158,11,0.15);color:#FBBF24;border:1px solid rgba(245,158,11,0.3);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">● PENDING</span>`;
         } else {
           statusHtml = `<span style="background:rgba(245,158,11,0.15);color:#FBBF24;border:1px solid rgba(245,158,11,0.3);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">⏳ DUE ON DELIVERY</span>`;
         }
@@ -1575,7 +1888,13 @@
           <div style="background: #F9F9F9; padding: 12px; border-radius: 6px; border: 1px solid #EEE;">
             <strong style="color: #801C24; text-transform: uppercase; font-size: 11px;">Payment & Delivery Mode:</strong>
             <div style="margin-top: 6px; font-weight: bold;">Mode: ${o.deliveryMode === 'local' ? 'Local Kota Delivery' : 'National Express Air/Surface'}</div>
-            <div style="margin-top: 4px;">Payment: <strong>${o.payment === 'cod' ? 'CASH ON DELIVERY (Advance Paid: ₹' + (o.codAdvance || 0) + ' / Due: ₹' + (o.codDueOnDelivery || 0) + ')' : 'PAID ONLINE (Verified)'}</strong></div>
+            <div style="margin-top: 4px;">Payment: <strong>${
+              o.payment === 'cod'
+                ? 'CASH ON DELIVERY (Advance Paid: ₹' + (o.codAdvance || 0) + ' / Due: ₹' + (o.codDueOnDelivery || 0) + ')'
+                : o.payment === 'upi_manual'
+                ? 'MANUAL UPI (' + escapeHtml(o.paymentStatus || 'PENDING_PAYMENT') + (o.paymentDetails?.utr ? ' · UTR ' + escapeHtml(o.paymentDetails.utr) : '') + ')'
+                : 'PAID ONLINE (Verified)'
+            }</strong></div>
             <div style="margin-top: 4px; font-size: 16px; color: #801C24; font-weight: bold;">Grand Total: ₹${(o.total || 0).toLocaleString("en-IN")}</div>
           </div>
         </div>
@@ -1630,8 +1949,8 @@
         <div style="text-align: center; border-bottom: 2px dashed #DDD; padding-bottom: 16px; margin-bottom: 16px;">
           <h2 style="font-size: 20px; color: #801C24; margin: 0;">KOTA SWAAD</h2>
           <div style="font-size: 12px; color: #666; margin-top: 2px;">Official Payment & Settlement Voucher</div>
-          <div style="display: inline-block; background: #EAF3EA; color: #2B6B2B; border: 1px solid #C3E6C3; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; margin-top: 8px;">
-            ✓ PAYMENT VERIFIED & RECORDED
+          <div style="display: inline-block; background: ${(p.status === 'PAID' || p.status === 'captured' || p.status === 'collected') ? '#EAF3EA' : '#FDF3DD'}; color: ${(p.status === 'PAID' || p.status === 'captured' || p.status === 'collected') ? '#2B6B2B' : '#8A5D10'}; border: 1px solid ${(p.status === 'PAID' || p.status === 'captured' || p.status === 'collected') ? '#C3E6C3' : '#E8C57B'}; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; margin-top: 8px;">
+            ${(p.status === 'PAID' || p.status === 'captured' || p.status === 'collected') ? '✓ PAYMENT VERIFIED & RECORDED' : '⏳ STATUS: ' + escapeHtml(p.status)}
           </div>
         </div>
 

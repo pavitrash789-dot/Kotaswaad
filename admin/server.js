@@ -19,6 +19,7 @@ if (fs.existsSync(ENV_FILE)) {
 
 const ROOT = path.join(__dirname, "..");
 const DATA_DIR = path.join(ROOT, "data");
+const PROOFS_DIR = path.join(DATA_DIR, "upi-proofs");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
 const ADMIN_SESSIONS_FILE = path.join(DATA_DIR, "admin-sessions.json");
 
@@ -236,11 +237,28 @@ app.get("/api/me", (req, res) => {
 
 // ---- Orders Management Endpoints ----
 
+function getOrderPaymentStatus(o) {
+  if (o.paymentStatus) return o.paymentStatus;
+  const pd = o.paymentDetails || {};
+  if (o.payment === "upi_manual" || pd.provider === "upi_manual") return pd.status || "PENDING_PAYMENT";
+  if (o.payment === "cod" || pd.provider === "cod") {
+    return pd.status === "collected" || o.status === "delivered" ? "collected" : "due_on_delivery";
+  }
+  return pd.status || "captured";
+}
+
+function getProvider(o) {
+  const pd = o.paymentDetails || {};
+  if (o.payment === "upi_manual" || pd.provider === "upi_manual") return "upi_manual";
+  if (o.payment === "cod" || pd.provider === "cod") return "cod";
+  return "razorpay";
+}
+
 // GET /api/stats
 app.get("/api/stats", requireAdmin, (_req, res) => {
   const orders = getOrders();
   const totalOrders = orders.length;
-  const totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+  let totalRevenue = 0;
 
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -248,12 +266,20 @@ app.get("/api/stats", requireAdmin, (_req, res) => {
   let todayRevenue = 0;
   let todayOrders = 0;
   let onlineRevenue = 0;
+  let upiManualRevenue = 0;
+  let upiPendingCount = 0;
+  let upiPendingAmount = 0;
+  let upiTransactions = 0;
   let codTotal = 0;
   let codCollected = 0;
   let onlineTransactions = 0;
   let codTransactions = 0;
 
   const statusCounts = {
+    PENDING_PAYMENT: 0,
+    VERIFICATION_PENDING: 0,
+    PAYMENT_REJECTED: 0,
+    PAID: 0,
     received: 0,
     preparing: 0,
     dispatched: 0,
@@ -263,25 +289,39 @@ app.get("/api/stats", requireAdmin, (_req, res) => {
 
   const paymentCounts = {
     online: 0,
+    upi_manual: 0,
     cod: 0,
   };
 
   for (const o of orders) {
-    if (o.createdAt >= startOfToday) {
-      todayRevenue += o.total || 0;
-      todayOrders += 1;
-    }
-
     const st = o.status || "received";
     statusCounts[st] = (statusCounts[st] || 0) + 1;
 
+    const provider = getProvider(o);
+    const pStatus = getOrderPaymentStatus(o);
     const pd = o.paymentDetails || {};
-    const isCod = o.payment === "cod" || pd.provider === "cod";
 
-    if (isCod) {
+    if (o.createdAt >= startOfToday) {
+      todayOrders += 1;
+    }
+
+    if (provider === "upi_manual") {
+      paymentCounts.upi_manual += 1;
+      if (pStatus === "PAID") {
+        upiTransactions += 1;
+        upiManualRevenue += o.total || 0;
+        totalRevenue += o.total || 0;
+        if (o.createdAt >= startOfToday) todayRevenue += o.total || 0;
+      } else if (pStatus === "VERIFICATION_PENDING") {
+        upiPendingCount += 1;
+        upiPendingAmount += o.total || 0;
+      }
+    } else if (provider === "cod") {
       paymentCounts.cod += 1;
       codTransactions += 1;
       codTotal += o.total || 0;
+      totalRevenue += o.total || 0;
+      if (o.createdAt >= startOfToday) todayRevenue += o.total || 0;
       if (pd.status === "collected" || o.status === "delivered") {
         codCollected += o.total || 0;
       } else {
@@ -290,7 +330,10 @@ app.get("/api/stats", requireAdmin, (_req, res) => {
     } else {
       paymentCounts.online += 1;
       onlineTransactions += 1;
-      onlineRevenue += pd.amount || o.total || 0;
+      const amt = pd.amount || o.total || 0;
+      onlineRevenue += amt;
+      totalRevenue += amt;
+      if (o.createdAt >= startOfToday) todayRevenue += amt;
     }
   }
 
@@ -302,6 +345,10 @@ app.get("/api/stats", requireAdmin, (_req, res) => {
     todayRevenue,
     todayOrders,
     onlineRevenue,
+    upiManualRevenue,
+    upiPendingCount,
+    upiPendingAmount,
+    upiTransactions,
     codTotal,
     codCollected,
     onlineTransactions,
@@ -312,6 +359,140 @@ app.get("/api/stats", requireAdmin, (_req, res) => {
   });
 });
 
+// GET /api/payments/pending-upi — queue of manual UPI payments awaiting verification
+app.get("/api/payments/pending-upi", requireAdmin, (_req, res) => {
+  const orders = getOrders();
+  const pending = orders
+    .filter((o) => getProvider(o) === "upi_manual" && getOrderPaymentStatus(o) === "VERIFICATION_PENDING")
+    .sort((a, b) => (a.paymentDetails?.submittedAt || a.createdAt || 0) - (b.paymentDetails?.submittedAt || b.createdAt || 0))
+    .map((o) => {
+      const pd = o.paymentDetails || {};
+      return {
+        orderId: o.id,
+        amount: o.total || 0,
+        status: getOrderPaymentStatus(o),
+        utr: pd.utr || "",
+        submittedAt: pd.submittedAt || o.paymentSubmittedAt || o.updatedAt || o.createdAt,
+        createdAt: o.createdAt,
+        upiId: pd.upiId || process.env.UPI_ID || "",
+        hasProof: Boolean(pd.proof && pd.proof.filename),
+        proofUrl: pd.proof && pd.proof.filename ? `/api/payments/proof/${encodeURIComponent(o.id)}` : null,
+        proofMime: pd.proof?.mime || null,
+        proofSize: pd.proof?.size || null,
+        customerName: o.address?.fullName || "Customer",
+        customerMobile: o.address?.mobile || "",
+        customerEmail: o.customerEmail || o.address?.email || "",
+        itemsCount: (o.items || []).reduce((sum, it) => sum + (it.qty || 1), 0),
+        items: o.items || [],
+        attemptCount: Array.isArray(pd.utrHistory) ? pd.utrHistory.length : 1,
+      };
+    });
+
+  res.json({ pending, count: pending.length });
+});
+
+// GET /api/payments/proof/:orderId — private admin-only screenshot download/preview
+app.get("/api/payments/proof/:orderId", requireAdmin, (req, res) => {
+  const orders = getOrders();
+  const order = orders.find((o) => o.id === req.params.orderId);
+  if (!order) return res.status(404).json({ error: "Order not found." });
+
+  const proof = order.paymentDetails?.proof;
+  if (!proof || !proof.filename) {
+    return res.status(404).json({ error: "No screenshot uploaded for this order." });
+  }
+
+  const resolved = path.resolve(PROOFS_DIR, path.basename(proof.filename));
+  if (!resolved.startsWith(PROOFS_DIR + path.sep) || !fs.existsSync(resolved)) {
+    return res.status(404).json({ error: "Screenshot file not found." });
+  }
+
+  res.setHeader("Content-Type", proof.mime === "image/png" ? "image/png" : "image/jpeg");
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.sendFile(resolved);
+});
+
+// POST /api/orders/:id/upi/approve — admin approves manual UPI payment -> PAID
+app.post("/api/orders/:id/upi/approve", requireAdmin, (req, res) => {
+  const orders = getOrders();
+  const order = orders.find((o) => o.id === req.params.id);
+  if (!order) return res.status(404).json({ error: "Order not found." });
+  if (getProvider(order) !== "upi_manual") {
+    return res.status(400).json({ error: "This order does not use manual UPI payment." });
+  }
+  const currentStatus = getOrderPaymentStatus(order);
+  if (currentStatus !== "VERIFICATION_PENDING") {
+    return res.status(409).json({
+      error: `Cannot approve order while payment status is ${currentStatus}. Only VERIFICATION_PENDING orders can be approved.`,
+    });
+  }
+
+  const now = Date.now();
+  const verifier = req.admin.username || ADMIN_USERNAME;
+  order.status = "PAID";
+  order.paymentStatus = "PAID";
+  order.verifiedBy = verifier;
+  order.verifiedAt = now;
+  order.rejectionReason = null;
+  order.updatedAt = now;
+
+  if (!order.paymentDetails) order.paymentDetails = { provider: "upi_manual" };
+  order.paymentDetails.status = "PAID";
+  order.paymentDetails.verifiedBy = verifier;
+  order.paymentDetails.verifiedAt = now;
+  order.paymentDetails.paidAt = now;
+  order.paymentDetails.rejectionReason = null;
+  if (req.body.notes !== undefined) {
+    order.paymentDetails.notes = String(req.body.notes).trim().slice(0, 300);
+  }
+
+  saveOrders(orders);
+  res.json({ ok: true, order });
+});
+
+// POST /api/orders/:id/upi/reject — admin rejects manual UPI payment with required reason
+app.post("/api/orders/:id/upi/reject", requireAdmin, (req, res) => {
+  const reason = String(req.body.reason || "").trim();
+  if (reason.length < 3) {
+    return res.status(400).json({ error: "Please provide a clear rejection reason (at least 3 characters)." });
+  }
+  if (reason.length > 400) {
+    return res.status(400).json({ error: "Rejection reason must be 400 characters or less." });
+  }
+
+  const orders = getOrders();
+  const order = orders.find((o) => o.id === req.params.id);
+  if (!order) return res.status(404).json({ error: "Order not found." });
+  if (getProvider(order) !== "upi_manual") {
+    return res.status(400).json({ error: "This order does not use manual UPI payment." });
+  }
+  const currentStatus = getOrderPaymentStatus(order);
+  if (currentStatus !== "VERIFICATION_PENDING") {
+    return res.status(409).json({
+      error: `Cannot reject order while payment status is ${currentStatus}. Only VERIFICATION_PENDING orders can be rejected.`,
+    });
+  }
+
+  const now = Date.now();
+  const verifier = req.admin.username || ADMIN_USERNAME;
+  order.status = "PAYMENT_REJECTED";
+  order.paymentStatus = "PAYMENT_REJECTED";
+  order.rejectionReason = reason;
+  order.verifiedBy = verifier;
+  order.verifiedAt = now;
+  order.updatedAt = now;
+
+  if (!order.paymentDetails) order.paymentDetails = { provider: "upi_manual" };
+  order.paymentDetails.status = "PAYMENT_REJECTED";
+  order.paymentDetails.rejectionReason = reason;
+  order.paymentDetails.verifiedBy = verifier;
+  order.paymentDetails.verifiedAt = now;
+
+  saveOrders(orders);
+  res.json({ ok: true, order });
+});
+
 // GET /api/payments
 app.get("/api/payments", requireAdmin, (req, res) => {
   const orders = getOrders();
@@ -319,45 +500,58 @@ app.get("/api/payments", requireAdmin, (req, res) => {
 
   let payments = orders.map((o) => {
     const pd = o.paymentDetails || {};
-    const isCod = o.payment === "cod" || pd.provider === "cod";
-    const paymentId = pd.razorpayPaymentId || `COD_${o.id}`;
-    const paidAmount = isCod
-      ? (pd.status === "collected" || o.status === "delivered" ? (o.total || 0) : (o.codAdvance || pd.advanceDeposit || 0))
+    const prov = getProvider(o);
+    const pStatus = getOrderPaymentStatus(o);
+    const isCod = prov === "cod";
+    const isUpi = prov === "upi_manual";
+
+    const paymentId = isUpi
+      ? (pd.utr ? `UTR_${pd.utr}` : `UPI_${o.id}`)
+      : pd.razorpayPaymentId || `COD_${o.id}`;
+
+    const paidAmount = isUpi
+      ? (pStatus === "PAID" ? (o.total || 0) : 0)
+      : isCod
+      ? (pStatus === "collected" ? (o.total || 0) : (o.codAdvance || pd.advanceDeposit || 0))
       : (pd.amount || o.total || 0);
 
-    const balanceDue = isCod
-      ? (pd.status === "collected" || o.status === "delivered" ? 0 : (o.codDueOnDelivery || pd.dueOnDelivery || (o.total || 0) - paidAmount))
+    const balanceDue = isUpi
+      ? (pStatus === "PAID" ? 0 : (o.total || 0))
+      : isCod
+      ? (pStatus === "collected" ? 0 : (o.codDueOnDelivery || pd.dueOnDelivery || (o.total || 0) - paidAmount))
       : 0;
-
-    let pStatus = "captured";
-    if (isCod) {
-      pStatus = pd.status === "collected" || o.status === "delivered" ? "collected" : "due_on_delivery";
-    } else if (pd.status) {
-      pStatus = pd.status;
-    }
 
     return {
       paymentId,
       orderId: o.id,
-      provider: isCod ? "cod" : "razorpay",
-      providerLabel: isCod ? "Cash on Delivery" : "Razorpay Online",
-      method: pd.method || (isCod ? "cash" : "online"),
-      methodDetails: pd.methodDetails || (isCod ? "Cash on Delivery (30% Adv)" : "Online Gateway (Razorpay)"),
+      provider: prov,
+      providerLabel: isUpi ? "Manual UPI" : isCod ? "Cash on Delivery" : "Razorpay Online",
+      method: pd.method || (isCod ? "cash" : isUpi ? "upi" : "online"),
+      methodDetails: isUpi
+        ? (pd.utr ? `UPI · UTR ${pd.utr}` : "Manual UPI (Awaiting UTR)")
+        : pd.methodDetails || (isCod ? "Cash on Delivery (30% Adv)" : "Online Gateway (Razorpay)"),
       amount: o.total || 0,
       paidAmount,
       balanceDue,
       status: pStatus,
-      date: pd.paidAt || o.createdAt,
+      utr: pd.utr || null,
+      hasProof: Boolean(pd.proof && pd.proof.filename),
+      proofUrl: pd.proof && pd.proof.filename ? `/api/payments/proof/${encodeURIComponent(o.id)}` : null,
+      rejectionReason: pd.rejectionReason || o.rejectionReason || null,
+      verifiedBy: pd.verifiedBy || o.verifiedBy || null,
+      verifiedAt: pd.verifiedAt || o.verifiedAt || null,
+      submittedAt: pd.submittedAt || o.paymentSubmittedAt || null,
+      date: pd.submittedAt || pd.paidAt || o.createdAt,
       collectedAt: pd.collectedAt || (o.status === "delivered" ? o.updatedAt : null),
       razorpayOrderId: pd.razorpayOrderId || null,
       fee: pd.fee || 0,
       tax: pd.tax || 0,
-      netSettlement: (pd.amount || o.total || 0) - (pd.fee || 0) - (pd.tax || 0),
+      netSettlement: paidAmount - (pd.fee || 0) - (pd.tax || 0),
       customerName: o.address?.fullName || "Guest Customer",
       customerMobile: o.address?.mobile || "",
       customerEmail: o.customerEmail || o.address?.email || "",
       notes: pd.notes || o.adminNotes || "",
-      referenceId: pd.referenceId || null,
+      referenceId: pd.referenceId || pd.utr || null,
       deliveryStatus: o.status || "received",
     };
   });
@@ -375,6 +569,7 @@ app.get("/api/payments", requireAdmin, (req, res) => {
     payments = payments.filter((p) =>
       String(p.paymentId || "").toLowerCase().includes(q) ||
       String(p.orderId || "").toLowerCase().includes(q) ||
+      String(p.utr || "").toLowerCase().includes(q) ||
       String(p.customerName || "").toLowerCase().includes(q) ||
       String(p.customerMobile || "").toLowerCase().includes(q) ||
       String(p.customerEmail || "").toLowerCase().includes(q) ||
@@ -382,9 +577,7 @@ app.get("/api/payments", requireAdmin, (req, res) => {
     );
   }
 
-  // Newest first
   payments.sort((a, b) => (b.date || 0) - (a.date || 0));
-
   res.json({ payments });
 });
 
@@ -394,12 +587,21 @@ app.patch("/api/orders/:id/payment", requireAdmin, (req, res) => {
   const order = orders.find((o) => o.id === req.params.id);
   if (!order) return res.status(404).json({ error: "Order not found" });
 
+  if (getProvider(order) === "upi_manual") {
+    return res.status(400).json({
+      error: "Use the dedicated UPI approve/reject endpoints to verify manual UPI payments.",
+    });
+  }
+
   if (!order.paymentDetails) {
     order.paymentDetails = { provider: order.payment || "cod" };
   }
 
   if (req.body.status) order.paymentDetails.status = req.body.status;
-  if (req.body.status === "collected") order.paymentDetails.collectedAt = Date.now();
+  if (req.body.status === "collected") {
+    order.paymentDetails.collectedAt = Date.now();
+    order.paymentStatus = "PAID";
+  }
   if (req.body.referenceId !== undefined) order.paymentDetails.referenceId = String(req.body.referenceId).trim();
   if (req.body.notes !== undefined) order.paymentDetails.notes = String(req.body.notes).trim();
 
@@ -413,9 +615,9 @@ app.get("/api/payments/export", requireAdmin, (_req, res) => {
 
   const headers = [
     "Payment ID", "Order ID", "Date", "Customer Name", "Mobile", "Email",
-    "Provider", "Payment Method", "Method Details", "Total Amount (INR)",
-    "Paid Amount (INR)", "Balance Due (INR)", "Payment Status",
-    "Gateway Fee (INR)", "Net Settlement (INR)", "Reference / Notes"
+    "Provider", "Payment Method", "Method Details", "UTR", "Total Amount (INR)",
+    "Paid Amount (INR)", "Balance Due (INR)", "Payment Status", "Verified By",
+    "Verified At", "Rejection Reason", "Gateway Fee (INR)", "Net Settlement (INR)", "Reference / Notes"
   ];
 
   const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
@@ -423,21 +625,27 @@ app.get("/api/payments/export", requireAdmin, (_req, res) => {
 
   for (const o of orders) {
     const pd = o.paymentDetails || {};
-    const isCod = o.payment === "cod" || pd.provider === "cod";
-    const paymentId = pd.razorpayPaymentId || `COD_${o.id}`;
-    const paidAmount = isCod
-      ? (pd.status === "collected" || o.status === "delivered" ? (o.total || 0) : (o.codAdvance || pd.advanceDeposit || 0))
-      : (pd.amount || o.total || 0);
+    const prov = getProvider(o);
+    const pStatus = getOrderPaymentStatus(o);
+    const isCod = prov === "cod";
+    const isUpi = prov === "upi_manual";
 
-    const balanceDue = isCod
-      ? (pd.status === "collected" || o.status === "delivered" ? 0 : (o.codDueOnDelivery || pd.dueOnDelivery || (o.total || 0) - paidAmount))
+    const paymentId = isUpi
+      ? (pd.utr ? `UTR_${pd.utr}` : `UPI_${o.id}`)
+      : pd.razorpayPaymentId || `COD_${o.id}`;
+    const paidAmount = isUpi
+      ? (pStatus === "PAID" ? (o.total || 0) : 0)
+      : isCod
+      ? (pStatus === "collected" ? (o.total || 0) : (o.codAdvance || pd.advanceDeposit || 0))
+      : (pd.amount || o.total || 0);
+    const balanceDue = isUpi
+      ? (pStatus === "PAID" ? 0 : (o.total || 0))
+      : isCod
+      ? (pStatus === "collected" ? 0 : (o.codDueOnDelivery || pd.dueOnDelivery || (o.total || 0) - paidAmount))
       : 0;
 
-    const pStatus = isCod
-      ? (pd.status === "collected" || o.status === "delivered" ? "Collected" : "Due on Delivery")
-      : (pd.status || "Captured");
-
-    const dateStr = pd.paidAt || o.createdAt ? new Date(pd.paidAt || o.createdAt).toISOString().replace("T", " ").slice(0, 19) : "";
+    const dateStr = pd.submittedAt || pd.paidAt || o.createdAt ? new Date(pd.submittedAt || pd.paidAt || o.createdAt).toISOString().replace("T", " ").slice(0, 19) : "";
+    const verifiedAtStr = pd.verifiedAt ? new Date(pd.verifiedAt).toISOString().replace("T", " ").slice(0, 19) : "";
 
     rows.push([
       escapeCsv(paymentId),
@@ -446,15 +654,19 @@ app.get("/api/payments/export", requireAdmin, (_req, res) => {
       escapeCsv(o.address?.fullName || "Guest Customer"),
       escapeCsv(o.address?.mobile || ""),
       escapeCsv(o.customerEmail || o.address?.email || ""),
-      escapeCsv(isCod ? "Cash on Delivery" : "Razorpay"),
-      escapeCsv(pd.method || (isCod ? "cash" : "online")),
-      escapeCsv(pd.methodDetails || (isCod ? "Cash on Delivery" : "Online Gateway")),
+      escapeCsv(isUpi ? "Manual UPI" : isCod ? "Cash on Delivery" : "Razorpay"),
+      escapeCsv(pd.method || (isCod ? "cash" : isUpi ? "upi" : "online")),
+      escapeCsv(pd.methodDetails || (isCod ? "Cash on Delivery" : isUpi ? "Manual UPI Transfer" : "Online Gateway")),
+      escapeCsv(pd.utr || ""),
       o.total || 0,
       paidAmount,
       balanceDue,
       escapeCsv(pStatus),
+      escapeCsv(pd.verifiedBy || o.verifiedBy || ""),
+      escapeCsv(verifiedAtStr),
+      escapeCsv(pd.rejectionReason || o.rejectionReason || ""),
       pd.fee || 0,
-      (pd.amount || o.total || 0) - (pd.fee || 0),
+      paidAmount - (pd.fee || 0),
       escapeCsv(pd.notes || pd.referenceId || "")
     ].join(","));
   }
@@ -472,25 +684,19 @@ app.get("/api/orders", requireAdmin, (req, res) => {
   let list = getOrders();
   const { status, search, payment, sort } = req.query;
 
-  // Filter by status
   if (status && status !== "all") {
     list = list.filter((o) => (o.status || "received") === status);
   }
 
-  // Filter by payment method
   if (payment && payment !== "all") {
-    if (payment === "cod") {
-      list = list.filter((o) => o.payment === "cod");
-    } else if (payment === "online") {
-      list = list.filter((o) => o.payment !== "cod");
-    }
+    list = list.filter((o) => getProvider(o) === payment);
   }
 
-  // Search filter
   if (search && search.trim()) {
     const q = search.trim().toLowerCase();
     list = list.filter((o) => {
       const idMatch = String(o.id || "").toLowerCase().includes(q);
+      const utrMatch = String(o.paymentDetails?.utr || "").toLowerCase().includes(q);
       const nameMatch = String(o.address?.fullName || "").toLowerCase().includes(q);
       const phoneMatch = String(o.address?.mobile || "").toLowerCase().includes(q);
       const emailMatch = String(o.customerEmail || o.address?.email || "").toLowerCase().includes(q);
@@ -500,11 +706,10 @@ app.get("/api/orders", requireAdmin, (req, res) => {
         String(it.name || "").toLowerCase().includes(q) ||
         String(it.shopName || "").toLowerCase().includes(q)
       );
-      return idMatch || nameMatch || phoneMatch || emailMatch || cityMatch || pinMatch || itemMatch;
+      return idMatch || utrMatch || nameMatch || phoneMatch || emailMatch || cityMatch || pinMatch || itemMatch;
     });
   }
 
-  // Sorting
   if (sort === "oldest") {
     list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   } else if (sort === "amount_high") {
@@ -512,7 +717,6 @@ app.get("/api/orders", requireAdmin, (req, res) => {
   } else if (sort === "amount_low") {
     list.sort((a, b) => (a.total || 0) - (b.total || 0));
   } else {
-    // Default newest first
     list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   }
 
@@ -521,11 +725,12 @@ app.get("/api/orders", requireAdmin, (req, res) => {
 
 // PATCH /api/orders/:id/status { status }
 app.patch("/api/orders/:id/status", requireAdmin, (req, res) => {
-  const allowed = ["received", "preparing", "dispatched", "delivered", "cancelled"];
-  const newStatus = String(req.body.status || "").toLowerCase();
+  const allowedFulfillment = ["received", "preparing", "dispatched", "delivered", "cancelled"];
+  const rawStatus = String(req.body.status || "").trim();
+  const normalized = allowedFulfillment.includes(rawStatus.toLowerCase()) ? rawStatus.toLowerCase() : rawStatus;
 
-  if (!allowed.includes(newStatus)) {
-    return res.status(400).json({ error: `Invalid status. Must be one of: ${allowed.join(", ")}` });
+  if (!allowedFulfillment.includes(normalized)) {
+    return res.status(400).json({ error: `Invalid status. Must be one of: ${allowedFulfillment.join(", ")}` });
   }
 
   const orders = getOrders();
@@ -534,7 +739,18 @@ app.patch("/api/orders/:id/status", requireAdmin, (req, res) => {
     return res.status(404).json({ error: "Order not found" });
   }
 
-  order.status = newStatus;
+  // Prevent fulfilling an unpaid manual UPI order before admin approves it.
+  if (
+    getProvider(order) === "upi_manual" &&
+    getOrderPaymentStatus(order) !== "PAID" &&
+    normalized !== "cancelled"
+  ) {
+    return res.status(409).json({
+      error: "Approve the manual UPI payment before moving this order into preparation or dispatch.",
+    });
+  }
+
+  order.status = normalized;
   order.updatedAt = Date.now();
   if (req.body.trackingNumber) {
     order.trackingNumber = String(req.body.trackingNumber).trim();

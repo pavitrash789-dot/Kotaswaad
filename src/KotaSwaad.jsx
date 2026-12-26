@@ -3,9 +3,13 @@ import {
   Search, MapPin, Star, ShoppingBag, Plus, Minus, ArrowLeft, X, Check,
   Package, Trash2, LogOut, Mail, PackageCheck, ShieldCheck, Flame, Truck,
   Clock, Sparkles, Filter, ChevronDown, ChevronRight, Copy, CheckCircle,
-  RefreshCw, AlertCircle, Phone, Heart, Award, ArrowRight, Eye, Info
+  RefreshCw, AlertCircle, Phone, Heart, Award, ArrowRight, Eye, Info,
+  Smartphone, FileText
 } from "lucide-react";
 import LuminaSlider from "./LuminaSlider.jsx";
+import UpiPaymentPage from "./UpiPaymentPage.jsx";
+import InvoiceModal from "./InvoiceModal.jsx";
+import { ENRICHED_SHOPS, COD_LIMIT as CATALOG_COD_LIMIT, DELIVERY_FEES } from "../server/catalog.js";
 
 /* ---------- Palette & Design System ----------
    ink:      #5E1A20  (deep royal Kota-stone maroon — headlines & structure)
@@ -20,621 +24,6 @@ import LuminaSlider from "./LuminaSlider.jsx";
 ----------------------------------------------- */
 
 const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap');`;
-
-const RAW_SHOPS = [
-  {
-    id: "jai-ambe",
-    name: "Jai Ambe Namkeen & Kachori",
-    rating: 4.3, reviews: "2.9K", price: "₹1–200", category: "Snack bar",
-    location: "Mahaveer Nagar III Cir", quote: "Famous place for namkeen and kachori — location, eat and enjoy.",
-    tags: ["Delivery"],
-    photo: "/shops/jai-ambe.jpg",
-    products: [
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Mawa Kachori", unit: "1 pc", price: 65 },
-      { name: "Dal Kachori", unit: "1 pc", price: 35 },
-      { name: "Samosa", unit: "1 pc", price: 25 },
-      { name: "Bikaneri Bhujia", unit: "250g", price: 150 },
-      { name: "Mix Namkeen", unit: "250g", price: 135 },
-      { name: "Boondi Namkeen", unit: "250g", price: 115 },
-      { name: "Khatta Meetha", unit: "250g", price: 110 },
-      { name: "Lahsun Sev", unit: "250g", price: 150 },
-      { name: "Kaju Mixture", unit: "250g", price: 190 },
-      { name: "Khaman Dhokla", unit: "250g", price: 170 },
-      { name: "Disco Moong Papad", unit: "1 pc", price: 170 },
-      { name: "Fiki Papdi", unit: "250g", price: 150 },
-      { name: "Nylon Sev", unit: "250g", price: 150 },
-      { name: "Laung Sev", unit: "250g", price: 170 },
-      { name: "Bikaneri Sev", unit: "250g", price: 170 },
-      { name: "Charki Papdi", unit: "250g", price: 170 },
-      { name: "Gathiya", unit: "250g", price: 150 },
-      { name: "Mota Sev", unit: "250g", price: 170 },
-      { name: "Sev Boondi", unit: "250g", price: 170 },
-      { name: "Pudina Sev", unit: "250g", price: 170 },
-      { name: "Ratlami Sev", unit: "250g", price: 170 },
-      { name: "Aloo Bhujiya", unit: "250g", price: 170 },
-      { name: "Cornflakes Mixture", unit: "250g", price: 170 },
-      { name: "Navratan Mixture", unit: "250g", price: 190 },
-      { name: "Baarik Mixture", unit: "250g", price: 170 },
-      { name: "Kaju Cornflakes", unit: "250g", price: 190 },
-      { name: "Ambe Mixture", unit: "250g", price: 170 },
-      { name: "Hing Mixture", unit: "250g", price: 190 },
-      { name: "Khaata Meetha", unit: "250g", price: 170 },
-      { name: "Golden Mixture", unit: "250g", price: 170 },
-      { name: "Soya Stick", unit: "250g", price: 150 },
-      { name: "Bhakarwadi", unit: "250g", price: 135 },
-      { name: "Kota Kachori (Pack of 1)", unit: "1 pc", price: 35 },
-      { name: "Dry Mini Samosa", unit: "200g", price: 180 },
-      { name: "Dry Mini Kachori", unit: "200g", price: 180 },
-      { name: "Samosa (Pack)", unit: "250g pack", price: 170 },
-      { name: "Kota Kachori (250g Pack)", unit: "250g pack", price: 170 },
-      { name: "Ambe Best Sellers Pack of 3", unit: "3 x 250g", price: 505 },
-      { name: "Khatta Meetha Pudina", unit: "250g", price: 170 },
-      { name: "Falahari Spicy Mixture", unit: "250g", price: 170 },
-      { name: "Sabudana Falhari", unit: "250g", price: 170 },
-      { name: "Falhari Laacha", unit: "250g", price: 170 },
-      { name: "Dal Moth", unit: "250g", price: 170 },
-      { name: "Masala Nukti", unit: "250g", price: 150 },
-      { name: "Pudina Dal", unit: "250g", price: 170 },
-      { name: "Chana Dal", unit: "250g", price: 170 },
-      { name: "Masala Peanuts Tasty", unit: "250g", price: 170 },
-      { name: "Masala Peanuts", unit: "250g", price: 170 },
-      { name: "Moong Mogar", unit: "250g", price: 170 },
-      { name: "Chana Masala", unit: "250g", price: 170 },
-      { name: "Plain Boondi", unit: "250g", price: 150 },
-      { name: "Falhari Salted Peanuts", unit: "250g", price: 170 },
-      { name: "Chana Jor Garam", unit: "250g", price: 170 },
-      { name: "Ajwain Mathri", unit: "250g", price: 150 },
-      { name: "Methi Mathri", unit: "250g", price: 170 },
-      { name: "Masala Kaju", unit: "250g", price: 170 },
-      { name: "Namak Para", unit: "250g", price: 170 },
-    ],
-  },
-  {
-    id: "bhilwara",
-    name: "Bhilwara Kachori & Namkin Bhandar",
-    rating: 4.3, reviews: "524", price: "₹1–200", category: "Breakfast",
-    location: "Kota, Rajasthan", quote: "Very delicious kachori and samosa — must try.",
-    tags: [],
-    products: [
-      { name: "Dal Kachori", unit: "1 pc", price: 35 },
-      { name: "Khasta Kachori", unit: "1 pc", price: 40 },
-      { name: "Samosa", unit: "1 pc", price: 25 },
-      { name: "Mirchi Vada", unit: "1 pc", price: 25 },
-      { name: "Aloo Bhujia", unit: "250g", price: 130 },
-      { name: "Moong Dal Namkeen", unit: "250g", price: 145 },
-      { name: "Poha", unit: "1 plate", price: 50 },
-      { name: "Kachori Chaat", unit: "1 plate", price: 80 },
-      // -- priced same as the matching Jai Ambe item --
-      { name: "Laung Ke Sev", unit: "250g", price: 170 },          // Laung Sev
-      { name: "Barik Sev (Lite Spices)", unit: "250g", price: 150 }, // Nylon Sev
-      { name: "Podina Ke Sev", unit: "250g", price: 170 },          // Pudina Sev
-      { name: "Aalu Ke Sev", unit: "250g", price: 170 },            // Aloo Bhujiya
-      { name: "Delhi Mixture 1 (Spice Corn Flakes)", unit: "250g", price: 170 }, // Cornflakes Mixture
-      { name: "Delhi Mixture 2 (Sweet & Sour Corn Flakes)", unit: "250g", price: 170 }, // Khatta Meetha
-      { name: "Dal Moth", unit: "250g", price: 170 },               // Dal Moth
-      { name: "Hing Dal", unit: "250g", price: 170 },               // Chana/Pudina Dal
-      { name: "Peanuts", unit: "250g", price: 170 },                // Masala Peanuts
-      { name: "Coated Peanuts", unit: "250g", price: 170 },         // Masala Peanuts Tasty
-      { name: "Kadak Sev", unit: "250g", price: 170 },              // Mota/Bikaneri Sev
-      { name: "Papari (With Rich Spices)", unit: "250g", price: 170 }, // Charki Papdi
-      { name: "Kota Mixture", unit: "250g", price: 170 },           // Ambe/Golden Mixture
-      { name: "Papari (Lite Salted)", unit: "250g", price: 150 },   // Fiki Papdi
-      { name: "Lahsun Ke Sev", unit: "250g", price: 150 },          // Lahsun Sev
-      { name: "Aalu Papari", unit: "250g", price: 170 },            // Charki Papdi
-      { name: "Mathari (Lite Salted)", unit: "250g", price: 150 },  // Ajwain Mathri
-      { name: "Masala Kaju", unit: "250g", price: 170 },            // Masala Kaju
-      { name: "Dry Kachori", unit: "200g", price: 180 },            // Dry Mini Kachori
-      { name: "Dry Samosa", unit: "200g", price: 180 },             // Dry Mini Samosa
-      { name: "Falhari Mixture (Spices)", unit: "250g", price: 170 },  // Falhari Spicy Mixture
-      { name: "Falhari Mixture (Sweet And Sour)", unit: "250g", price: 170 }, // Khatta Meetha style
-      { name: "Bhakhawadi", unit: "250g", price: 135 },             // Bhakarwadi
-    ],
-  },
-  {
-    id: "ratan-kachori",
-    name: "Ratan Kachori Sweets and Namkeen",
-    rating: 4.0, reviews: "206", price: "₹1–200", category: "Fast Food",
-    location: "Opposite Indian Oil petrol pump", quote: "Kerbside pickup available.",
-    tags: ["Kerbside pickup"],
-    products: [
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Mawa Kachori", unit: "1 pc", price: 65 },
-      { name: "Samosa", unit: "1 pc", price: 25 },
-      { name: "Ratlami Sev", unit: "250g", price: 135 },
-      { name: "Chana Jor", unit: "250g", price: 110 },
-    ],
-  },
-  {
-    id: "jain-namkeen",
-    name: "Jain Namkeen Bhandar",
-    rating: 4.2, reviews: "111", category: "Sweet shop",
-    location: "4RWR+Q3X, Kota", quote: "Neighbourhood favourite for pure-veg namkeen.",
-    tags: ["Delivery"],
-    products: [
-      { name: "Dal Moth", unit: "250g", price: 130 },
-      { name: "Mathri", unit: "250g", price: 115 },
-      { name: "Navratan Mixture", unit: "250g", price: 145 },
-      { name: "Sev", unit: "250g", price: 105 },
-    ],
-  },
-  {
-    id: "jodhpur-namkeen",
-    name: "Jodhpur Namkeen",
-    rating: 4.2, reviews: "1.5K", price: "₹1–200", category: "Fast Food",
-    location: "Kotri Rd", quote: "Best original kachori shop in Kota, truly tasty.",
-    tags: [],
-    products: [
-      { name: "Mawa Kachori", unit: "1 pc", price: 80 },
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Moong Dal Kachori", unit: "1 pc", price: 50 },
-      { name: "Namkeen Mixture", unit: "250g", price: 135 },
-      { name: "Sev", unit: "250g", price: 110 },
-      { name: "Aloo Bhujia", unit: "250g", price: 130 },
-      { name: "Boondi Namkeen", unit: "250g", price: 115 },
-      // -- Jodhpur Namkeen additions --
-      { name: "Badam Maida Kaju", unit: "250g", price: 195, desc: "Crisp, cashew-shaped maida bites with a light savoury seasoning." },
-      { name: "Bakharvadi", unit: "250g", price: 195, desc: "Crisp rolled snack with a sweet, tangy and spiced filling of tamarind, sesame and coconut." },
-      { name: "Chakli", unit: "250g", price: 195, desc: "Crunchy spiral snack made with rice and gram flour, seasoned with savoury spices." },
-      { name: "Kadke", unit: "250g", price: 195, desc: "Thin, crisp salted crackers with a clean savoury crunch." },
-      { name: "Laung Sev", unit: "250g", price: 170, desc: "Crisp gram-flour sev seasoned with warm laung notes for a distinctive savoury bite." },
-      { name: "Mathri Combo", unit: "3 x 250g", price: 300, desc: "An assorted pack of crisp mathri varieties, ideal for sharing or tea time." },
-      { name: "Mathri Gol", unit: "250g", price: 170, desc: "Round, flaky mathri with a crisp texture and mild savoury seasoning." },
-      { name: "Namak Para", unit: "250g", price: 170, desc: "Crisp, salted flour bites with a light savoury flavour; a timeless tea-time snack." },
-      { name: "Namkeen Boondi", unit: "250g", price: 155, desc: "Tiny, crisp gram-flour pearls lightly seasoned with savoury spices." },
-      { name: "Ratlami Sev", unit: "250g", price: 170, desc: "Bold, crunchy Ratlami-style sev with a robust, spicy masala." },
-      { name: "Salted Wafers", unit: "250g", price: 195, desc: "Thin, crisp potato wafers finished with just the right touch of salt." },
-      { name: "Sev Combo", unit: "3 x 250g", price: 300, desc: "An assorted pack of crunchy sev varieties with different savoury spice profiles." },
-      { name: "Falhari Sabudana", unit: "250g", price: 105, desc: "A light, crunchy sabudana-based falhari mix with a mild savoury seasoning." },
-      { name: "Sada Khaman Dhokla", unit: "250g", price: 90, desc: "Soft, fluffy steamed khaman made from gram flour and finished with a light savoury tempering." },
-    ],
-  },
-  {
-    id: "ratlami",
-    name: "Ratlami Namkeens",
-    rating: 4.3, reviews: "700", price: "₹1–200", category: "Fast Food",
-    location: "Jhalawar Road", quote: "Fresh batches of kachori and samosas every time.",
-    tags: ["Delivery"],
-    products: [
-      { name: "Ratlami Sev", unit: "250g", price: 145 },
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Mawa Kachori", unit: "1 pc", price: 70 },
-      { name: "Samosa", unit: "1 pc", price: 25 },
-      { name: "Mixture", unit: "250g", price: 135 },
-      { name: "Aloo Bhujia", unit: "250g", price: 130 },
-      { name: "Dal Moth", unit: "250g", price: 130 },
-    ],
-  },
-  {
-    id: "suwalal-ji",
-    name: "Suwalal Ji Ki Kachori",
-    rating: 4.0, reviews: "1.4K", price: "₹1–200", category: "Fast Food",
-    location: "4RXR+X6R, C-1, DAV School Rd", quote: "All types of namkeen available here.",
-    tags: [],
-    products: [
-      { name: "Mawa Kachori", unit: "1 pc", price: 65 },
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Dal Kachori", unit: "1 pc", price: 35 },
-      { name: "Aloo Bhujia", unit: "250g", price: 130 },
-      { name: "Namkeen Assortment", unit: "500g", price: 255 },
-      { name: "Moong Dal Namkeen", unit: "250g", price: 145 },
-      { name: "Boondi Namkeen", unit: "250g", price: 115 },
-    ],
-  },
-  {
-    id: "kamal-namkeen",
-    name: "Kamal Namkeen Gumanpura",
-    rating: 4.5, reviews: "94", category: "Food manufacturer",
-    location: "9-10, Gumanpura Rd", quote: "Bulk & retail packs, made fresh daily.",
-    tags: ["Kerbside pickup"],
-    products: [
-      { name: "Bikaneri Bhujia", unit: "500g", price: 275 },
-      { name: "Moong Dal", unit: "500g", price: 255 },
-      { name: "Aloo Bhujia", unit: "500g", price: 235 },
-      { name: "Ratlami Sev", unit: "500g", price: 260 },
-      { name: "Navratan Mixture", unit: "500g", price: 280 },
-      { name: "Mix Namkeen", unit: "1kg", price: 475 },
-      { name: "Gift Hamper (5 items)", unit: "1 box", price: 1100 },
-    ],
-  },
-  {
-    id: "jai-jinendra",
-    name: "Jai Jinendra Sweets And Namkeen",
-    rating: 4.0, reviews: "1.7K", category: "Indian sweets shop",
-    location: "Aerodrome Circle, Jhalawar Road", quote: "One-stop for sweets, namkeen and snacks.",
-    tags: ["In-store", "Delivery"],
-    products: [
-      { name: "Namkeen Mixture", unit: "250g", price: 130 },
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Sandwich Dhokla", unit: "4 pc", price: 105 },
-      { name: "Hara Chana", unit: "250g", price: 120 },
-      { name: "Falahaari Kappa Waffers (Kali Mirch)", unit: "250g", price: 80, desc: "Falahaari (fasting-friendly)." },
-      { name: "Pudina Dal", unit: "250g", price: 110 },
-      { name: "Methi Mathri", unit: "250g", price: 120 },
-      { name: "Namak Para", unit: "250g", price: 120 },
-      { name: "Mogar Dal", unit: "250g", price: 120 },
-      { name: "Dry Khichdi", unit: "250g", price: 130, desc: "Falahaari (fasting-friendly)." },
-      { name: "Aloo Chivda", unit: "250g", price: 145, desc: "Falahaari (fasting-friendly)." },
-      { name: "Banana Waffers", unit: "250g", price: 80, desc: "Falahaari (fasting-friendly)." },
-      { name: "Fiki Papdi", unit: "250g", price: 110 },
-      { name: "Maida Lovely", unit: "250g", price: 120 },
-      { name: "Alu Wafers", unit: "200g", price: 55 },
-      { name: "Punjabi Mixture", unit: "250g", price: 110 },
-      { name: "Kota Mixture", unit: "250g", price: 110, desc: "Spicy, yet finger-licking kota mixture — perfect for those who love spicy snack items!" },
-      { name: "Dilli Mixture", unit: "250g", price: 185 },
-      { name: "Chatora Wafers", unit: "70g", price: 55, desc: "Falahaari (fasting-friendly)." },
-      { name: "Rajasthani Mixture", unit: "250g", price: 110 },
-      { name: "Palak Katlas", unit: "250g", price: 110 },
-      { name: "Laung Sev", unit: "250g", price: 110 },
-      { name: "Kaju Mixture", unit: "250g", price: 185 },
-      { name: "Madrasi Mixture", unit: "250g", price: 110 },
-      { name: "Charka Falahaari", unit: "250g", price: 145, desc: "Falahaari (fasting-friendly)." },
-      { name: "Methi Katlas", unit: "250g", price: 110 },
-      { name: "Falahaari Kappa Waffers (Masala)", unit: "250g", price: 80, desc: "Falahaari (fasting-friendly)." },
-      { name: "Charki Nukti", unit: "250g", price: 110 },
-      { name: "Shakkar Santha", unit: "250g", price: 120 },
-      { name: "Chatpata Mixture", unit: "250g", price: 110 },
-      { name: "Lehsun Sev", unit: "250g", price: 110 },
-      { name: "Special Dry Fruit Mixture", unit: "250g", price: 390 },
-      { name: "Gujrati Mixture", unit: "250g", price: 105 },
-      { name: "Sab Kuch Mix", unit: "250g", price: 110 },
-      { name: "Falahaari Kappa Waffers (Podina)", unit: "250g", price: 80, desc: "Falahaari (fasting-friendly)." },
-      { name: "Rajgira Sev", unit: "250g", price: 145 },
-      { name: "Khattha Meetha Mixture", unit: "250g", price: 110 },
-      { name: "Falahari Dana", unit: "250g", price: 130, desc: "Falahaari (fasting-friendly)." },
-      { name: "Sankhe", unit: "250g", price: 120 },
-      { name: "Mini Samosa", unit: "250g", price: 120 },
-      { name: "Dhoodh Sev", unit: "250g", price: 110 },
-      { name: "Mini Kachori", unit: "250g", price: 120 },
-      { name: "Bhakar Wadi", unit: "250g", price: 130 },
-      { name: "Triple Laung Sev", unit: "250g", price: 130 },
-      { name: "Aloo Bhujiya", unit: "250g", price: 120 },
-      { name: "Ujjaini Sev", unit: "250g", price: 110 },
-      { name: "Barik Sev", unit: "250g", price: 110 },
-      { name: "Mini Karela", unit: "250g", price: 120 },
-      { name: "Gol Mathri", unit: "250g", price: 120 },
-      { name: "Falahaari Mathri", unit: "400g", price: 235, desc: "Falahaari (fasting-friendly)." },
-      { name: "Zero No. Sev", unit: "250g", price: 110 },
-      { name: "Heeng Mogar", unit: "250g", price: 155 },
-      { name: "Rajgira Sabudana Mix", unit: "250g", price: 145, desc: "Falahaari (fasting-friendly)." },
-      { name: "Sabudana Falahari", unit: "250g", price: 130, desc: "Falahaari (fasting-friendly)." },
-      { name: "Aloo Palak Bhujia", unit: "250g", price: 120 },
-      { name: "Ratlami Sev", unit: "250g", price: 110 },
-      { name: "Tasty", unit: "250g", price: 110 },
-      { name: "Hara Moong", unit: "250g", price: 110 },
-      { name: "Cornflakes Mixture", unit: "250g", price: 90 },
-      { name: "Rajgira Bhujiya", unit: "250g", price: 145 },
-      { name: "Special Falahaari Mixture", unit: "250g", price: 235, desc: "Falahaari (fasting-friendly)." },
-      { name: "Chana Masala Dal", unit: "250g", price: 110 },
-      { name: "Moong Mixture", unit: "250g", price: 110 },
-      { name: "Dal Moth", unit: "250g", price: 105 },
-      { name: "Kadak Sev", unit: "250g", price: 110 },
-      { name: "Aloo Podina Bhujia", unit: "250g", price: 120 },
-      { name: "Khasta Mathri", unit: "400g", price: 165 },
-      { name: "Rassi Bal", unit: "250g", price: 130 },
-      { name: "Kali Mirch Para", unit: "250g", price: 120 },
-      { name: "Aloo Stick", unit: "250g", price: 120, desc: "Falahaari (fasting-friendly)." },
-      { name: "Chapta Chana", unit: "250g", price: 110 },
-      { name: "Charki Papdi", unit: "250g", price: 110 },
-      { name: "Lal Chana", unit: "250g", price: 130 },
-      { name: "Maida Kaju", unit: "250g", price: 120 },
-      { name: "Paudina Sev", unit: "250g", price: 110 },
-      { name: "Badam Laccha", unit: "250g", price: 235, desc: "Falahaari (fasting-friendly)." },
-      { name: "Fiki Nukti", unit: "250g", price: 110 },
-      { name: "Mini Bhakar Wadi", unit: "250g", price: 70 },
-      { name: "Shakkar Para", unit: "250g", price: 120 },
-      { name: "Aloo Pineapple Bhujia", unit: "250g", price: 120 },
-      { name: "Kaju Fry", unit: "100g", price: 220, desc: "Falahaari (fasting-friendly)." },
-      { name: "Kela Wafers", unit: "250g", price: 80 },
-    ],
-  },
-  {
-    id: "suwalal-store",
-    name: "Suwalal Kachori Samosa Store",
-    rating: 4.2, reviews: "1K", price: "₹1–200", category: "Breakfast",
-    location: "5VC2+FQ9, Kota", quote: "Menu highlight: namkeen.",
-    tags: [],
-    products: [
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Samosa", unit: "1 pc", price: 25 },
-      { name: "Aloo Tikki", unit: "1 pc", price: 35 },
-      { name: "Namkeen", unit: "250g", price: 115 },
-      { name: "Sev", unit: "250g", price: 105 },
-      { name: "Mathri", unit: "250g", price: 110 },
-    ],
-  },
-  {
-    id: "shantinath",
-    name: "Shantinath Namkeens",
-    rating: 5.0, reviews: "10", category: "Indian sweets shop",
-    location: "3 P, 61, Santoshi Nagar Circle", quote: "Namkeen quality is superb and rate is best.",
-    tags: [],
-    products: [
-      { name: "Dal Moth", unit: "250g", price: 115 },
-      { name: "Mathri", unit: "250g", price: 110 },
-      { name: "Moong Dal Namkeen", unit: "250g", price: 135 },
-      { name: "Falahari Mixture", unit: "250g", price: 150 },
-      { name: "Boondi Namkeen", unit: "250g", price: 110 },
-    ],
-  },
-  {
-    id: "arihant",
-    name: "Arihant Namkeens",
-    rating: 4.3, reviews: "73", category: "Grocery store",
-    location: "Kota, Rajasthan", quote: "Everyday namkeen, grocery-store prices.",
-    tags: ["Delivery"],
-    products: [
-      { name: "Sev", unit: "250g", price: 105 },
-      { name: "Chana Jor", unit: "250g", price: 110 },
-      { name: "Aloo Bhujia", unit: "250g", price: 115 },
-      { name: "Moong Dal", unit: "250g", price: 130 },
-      { name: "Mix Namkeen", unit: "500g", price: 220 },
-    ],
-  },
-  {
-    id: "nakoda",
-    name: "Nakoda Sweets And Namkeen",
-    rating: 4.6, reviews: "19", category: "Sweet shop",
-    location: "Subhash Nagar circle", quote: "Kachori and sweets are too tasty and fresh.",
-    tags: [],
-    products: [
-      { name: "Mawa Kachori", unit: "1 pc", price: 80 },
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Namkeen Mixture", unit: "250g", price: 130 },
-    ],
-  },
-  {
-    id: "ratan-sweets",
-    name: "Ratan Sweets Namkeen and Bakery",
-    rating: 4.1, reviews: "3K", category: "Sweet shop",
-    location: "Circle, near Saraswati hotel", quote: "Try their Kota kachori and namkeens.",
-    tags: ["Delivery"],
-    products: [
-      { name: "Kota Kachori", unit: "1 pc", price: 40 },
-      { name: "Mawa Kachori", unit: "1 pc", price: 70 },
-      { name: "Namkeen Mix", unit: "250g", price: 135 },
-    ],
-  },
-  {
-    id: "siddharth",
-    name: "Siddharth Sweets & Namkeen",
-    rating: 3.5, reviews: "136", price: "₹1–200", category: "Fast Food",
-    location: "23-24 Old, near Allen Safalya Road", quote: "Drive-through and no-contact delivery.",
-    tags: ["Drive-through", "No-contact delivery"],
-    products: [
-      { name: "Pyaz Kachori", unit: "1 pc", price: 35 },
-      { name: "Samosa", unit: "1 pc", price: 25 },
-      { name: "Sev", unit: "250g", price: 105 },
-      { name: "Boondi Namkeen", unit: "250g", price: 110 },
-    ],
-  },
-  {
-    id: "jain-kachori",
-    name: "Jain Kachori",
-    rating: 4.6, reviews: "16", category: "Brunch",
-    location: "4RWR+R3C, Omshanti Rd", quote: "Takeaway favourite, purely vegetarian.",
-    tags: ["Takeaway"],
-    products: [
-      { name: "Dal Kachori", unit: "1 pc", price: 35 },
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Mirchi Vada", unit: "1 pc", price: 25 },
-      { name: "Aloo Tikki", unit: "1 pc", price: 35 },
-      { name: "Chai", unit: "1 cup", price: 20 },
-    ],
-  },
-  {
-    id: "krishna-namkeens",
-    name: "Krishna Namkeens",
-    rating: 4.5, reviews: "65", price: "₹1–200", category: "Fast Food",
-    location: "5R8M+4P4, Tulsi Market", quote: "They make very delicious kachori.",
-    tags: [],
-    products: [
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Mawa Kachori", unit: "1 pc", price: 65 },
-      { name: "Namkeen", unit: "250g", price: 130 },
-      { name: "Sev", unit: "250g", price: 105 },
-      { name: "Mixture", unit: "250g", price: 115 },
-    ],
-  },
-  {
-    id: "shree-kota",
-    name: "Shree Kota Namkeen Sweet Center",
-    rating: 3.5, reviews: "11", category: "Indian sweets shop",
-    location: "Shop No. 25, Rajiv Plaza, Vigyan Nagar", quote: "Local sweet counter with delivery.",
-    tags: ["Delivery"],
-    products: [
-      { name: "Namkeen Mix", unit: "250g", price: 115 },
-      { name: "Sev", unit: "250g", price: 105 },
-    ],
-  },
-  {
-    id: "dev-kadhi",
-    name: "Dev Kadhi Kachori",
-    rating: 4.4, reviews: "28", price: "₹1–200", category: "Restaurant",
-    location: "Kota, Rajasthan", quote: "Cash only, vegetarian options, kids' menu.",
-    tags: ["Cash only", "Vegetarian"],
-    products: [
-      { name: "Kadhi Kachori Thali", unit: "1 plate", price: 105 },
-      { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-      { name: "Dal Kachori", unit: "1 pc", price: 35 },
-      { name: "Kids' Mini Thali", unit: "1 plate", price: 85 },
-      { name: "Chaas", unit: "1 glass", price: 35 },
-    ],
-  },
-];
-
-/* ---------- Common namkeen staples ----------
-   The standard Kota namkeen range shared by Jai Ambe, Bhilwara Kachori
-   & Namkin Bhandar and Ratan Kachori — appended to every other shop so
-   all menus carry the staples. Priced the same as the matching Jai Ambe
-   item (same convention Bhilwara's menu already uses).
---------------------------------------------- */
-
-const COMMON_NAMKEEN = [
-  { name: "Mix Namkeen", unit: "250g", price: 135 },
-  { name: "Boondi Namkeen", unit: "250g", price: 115 },
-  { name: "Bikaneri Bhujia", unit: "250g", price: 150 },
-  { name: "Aloo Bhujiya", unit: "250g", price: 170 },
-  { name: "Moong Dal Namkeen", unit: "250g", price: 145 },
-  { name: "Dal Moth", unit: "250g", price: 170 },
-  { name: "Khatta Meetha", unit: "250g", price: 110 },
-  { name: "Ratlami Sev", unit: "250g", price: 170 },
-  { name: "Laung Sev", unit: "250g", price: 170 },
-  { name: "Nylon Sev", unit: "250g", price: 150 },
-  { name: "Pudina Sev", unit: "250g", price: 170 },
-  { name: "Lahsun Sev", unit: "250g", price: 150 },
-  { name: "Mota Sev", unit: "250g", price: 170 },
-  { name: "Gathiya", unit: "250g", price: 150 },
-  { name: "Fiki Papdi", unit: "250g", price: 150 },
-  { name: "Charki Papdi", unit: "250g", price: 170 },
-  { name: "Masala Peanuts", unit: "250g", price: 170 },
-  { name: "Chana Dal", unit: "250g", price: 170 },
-  { name: "Pudina Dal", unit: "250g", price: 170 },
-  { name: "Ajwain Mathri", unit: "250g", price: 150 },
-  { name: "Methi Mathri", unit: "250g", price: 170 },
-  { name: "Namak Para", unit: "250g", price: 170 },
-  { name: "Bhakarwadi", unit: "250g", price: 135 },
-  { name: "Chana Jor Garam", unit: "250g", price: 170 },
-  { name: "Cornflakes Mixture", unit: "250g", price: 170 },
-  { name: "Navratan Mixture", unit: "250g", price: 190 },
-  { name: "Kaju Mixture", unit: "250g", price: 190 },
-  { name: "Dry Mini Kachori", unit: "200g", price: 180 },
-  { name: "Dry Mini Samosa", unit: "200g", price: 180 },
-];
-
-// Aliases other shops use for the same staple items, so we don't add duplicates.
-const NAMKEEN_ALIASES = {
-  "bikaneri bhujia": ["bhujia"],
-  "aloo bhujiya": ["aloo bhujia", "alu bhujiya", "aloo bhujiya"],
-  "moong dal namkeen": ["moong dal", "mogar dal", "moong mogar"],
-  "laung sev": ["laung ke sev"],
-  "lahsun sev": ["lehsun sev"],
-  "pudina sev": ["paudina sev", "podina ke sev"],
-  "nylon sev": ["barik sev", "barik sev (lite spices)"],
-  "mota sev": ["kadak sev", "bikaneri sev"],
-  "charki papdi": ["papari (with rich spices)", "aalu papari"],
-  "fiki papdi": ["papari (lite salted)", "fiki nukti"],
-  "masala peanuts": ["peanuts", "masala peanuts tasty", "coated peanuts"],
-  "ajwain mathri": ["mathri", "mathari (lite salted)", "gol mathri"],
-  "methi mathri": ["mathri", "methi katlas"],
-  "cornflakes mixture": ["namkeen mixture", "mixture", "delhi mixture 1 (spice corn flakes)", "chatpata mixture", "mix namkeen", "namkeen mix", "namkeen"],
-  "navratan mixture": ["namkeen mixture", "mixture", "chatpata mixture", "rajasthani mixture", "punjabi mixture", "namkeen mix", "namkeen"],
-  "kaju mixture": ["namkeen mixture", "mixture", "kaju cornflakes"],
-  "dal moth": ["dal moth", "hing dal"],
-  "chana dal": ["chana masala", "chana masala dal"],
-  "pudina dal": ["pudina dal"],
-  "namak para": ["namak para", "shakkar para"],
-  "bhakarwadi": ["bhakar wadi", "bakharvadi", "mini bhakar wadi"],
-  "chana jor garam": ["chana jor", "chapta chana"],
-  "dry mini kachori": ["dry kachori", "mini kachori"],
-  "dry mini samosa": ["dry samosa", "mini samosa"],
-  "khatta meetha": ["khaata meetha", "khattha meetha mixture", "delhi mixture 2 (sweet & sour corn flakes)"],
-};
-
-const STAPLE_NAMES = new Set(COMMON_NAMKEEN.map((p) => p.name.toLowerCase().trim()));
-
-function canonicalKey(name) {
-  const n = String(name || "").toLowerCase().trim();
-  if (STAPLE_NAMES.has(n)) return n;
-  for (const [key, aliases] of Object.entries(NAMKEEN_ALIASES)) {
-    if (key === n || aliases.includes(n)) return key;
-  }
-  return null;
-}
-
-/* ---------- Unified pricing ----------
-   Jai Ambe is the price anchor: any item in another shop that matches a
-   Jai Ambe product (same item, same unit) is priced identically. Items
-   Jai Ambe doesn't stock (generic "Sev", regional mixtures, falahaari
-   specials, bulk 500g/1kg packs) keep their own price.
------------------------------------- */
-const MIXTURE_PRICE_OVERRIDES = {
-  // Generic mixture names across shops are the same product as Jai Ambe's Mix Namkeen.
-  "namkeen mixture": 135,
-  "mixture": 135,
-  "namkeen mix": 135,
-  "namkeen": 135,
-  "chatpata mixture": 135,
-};
-const FRESH_ITEMS = [
-  { name: "Pyaz Kachori", unit: "1 pc", price: 40 },
-  { name: "Mawa Kachori", unit: "1 pc", price: 65 },
-  { name: "Dal Kachori", unit: "1 pc", price: 35 },
-  { name: "Khasta Kachori", unit: "1 pc", price: 40 },
-  { name: "Samosa", unit: "1 pc", price: 25 },
-  { name: "Mirchi Vada", unit: "1 pc", price: 25 },
-  { name: "Aloo Tikki", unit: "1 pc", price: 35 },
-  { name: "Kota Kachori", unit: "1 pc", price: 35 },
-];
-const UNIFIED_PRICE = new Map(); // canonical key -> { price, unit }
-COMMON_NAMKEEN.forEach((p) => UNIFIED_PRICE.set(canonicalKey(p.name), { price: p.price, unit: p.unit }));
-FRESH_ITEMS.forEach((p) => UNIFIED_PRICE.set(p.name.toLowerCase(), { price: p.price, unit: p.unit }));
-
-function unifyPrices(shops) {
-  return shops.map((shop) => {
-    if (shop.id === "jai-ambe") return shop; // source of truth
-    return {
-      ...shop,
-      products: (shop.products || []).map((p) => {
-        const n = String(p.name || "").toLowerCase().trim();
-        const key = canonicalKey(n) || (UNIFIED_PRICE.has(n) ? n : null);
-        const entry = key && UNIFIED_PRICE.get(key);
-        if (!entry || entry.unit !== p.unit) return p;
-        const target = MIXTURE_PRICE_OVERRIDES[n] != null ? MIXTURE_PRICE_OVERRIDES[n] : entry.price;
-        return target !== p.price ? { ...p, price: target } : p;
-      }),
-    };
-  });
-}
-
-function withCommonNamkeen(shops) {
-  return shops.map((shop) => {
-    // Jai Ambe, Bhilwara and Ratan Kachori already carry the full staples range.
-    if (["jai-ambe", "bhilwara", "ratan-kachori"].includes(shop.id)) return shop;
-    const existingKeys = new Set((shop.products || []).map((p) => canonicalKey(p.name)).filter(Boolean));
-    const missing = COMMON_NAMKEEN.filter((p) => {
-      const key = canonicalKey(p.name);
-      return !key || !existingKeys.has(key);
-    });
-    return { ...shop, products: [...(shop.products || []), ...missing] };
-  });
-}
-
-const SHOPS = unifyPrices(withCommonNamkeen(RAW_SHOPS));
-
-const SHOP_METADATA = {
-  "jai-ambe": { photo: "/shops/jai-ambe.jpg", badge: "🥟 Kachori & Sev Legend", type: "kachori", neighborhood: "Mahaveer Nagar III" },
-  "bhilwara": { photo: "/slides/1.jpg", badge: "🥟 Hing Dal Kachori Since 1985", type: "kachori", neighborhood: "Nayapura" },
-  "ratan-kachori": { photo: "/slides/1.jpg", badge: "🥟 Kadhi Kachori Specialist", type: "kachori", neighborhood: "Station Road" },
-  "jain-namkeen": { photo: "/slides/2.jpg", badge: "🥨 Spicy Ratlami & Lahsun Sev", type: "namkeen", neighborhood: "Gumanpura" },
-  "jodhpur-namkeen": { photo: "/slides/2.jpg", badge: "🥨 Marwari Dalmoth & Bhujia", type: "namkeen", neighborhood: "Rampura Bazaar" },
-  "ratlami": { photo: "/slides/2.jpg", badge: "🥨 Secret Clove Laung Sev", type: "namkeen", neighborhood: "Bajaj Khana" },
-  "suwalal-ji": { photo: "/slides/1.jpg", badge: "⭐ Kota's #1 Most Famous Kachori", type: "kachori", neighborhood: "Rampura" },
-  "kamal-namkeen": { photo: "/slides/2.jpg", badge: "🥨 Gumanpura Evening Crunch", type: "namkeen", neighborhood: "Gumanpura" },
-  "jai-jinendra": { photo: "/slides/3.jpg", badge: "🍯 100% Desi Ghee Mawa Kachori", type: "sweets", neighborhood: "Chawani" },
-  "suwalal-store": { photo: "/slides/1.jpg", badge: "🥟 Golden Samosa & Kachori", type: "kachori", neighborhood: "Shastri Market" },
-  "shantinath": { photo: "/slides/2.jpg", badge: "🥨 Royal Khatta Meetha Mixture", type: "namkeen", neighborhood: "Gumanpura" },
-  "arihant": { photo: "/slides/2.jpg", badge: "🥨 Golden Fiki Papdi & Mathri", type: "namkeen", neighborhood: "DCM Road" },
-  "nakoda": { photo: "/slides/3.jpg", badge: "🍯 Royal Kaju Katli & Peda", type: "sweets", neighborhood: "Vigyan Nagar" },
-  "ratan-sweets": { photo: "/slides/3.jpg", badge: "🍯 Traditional Ghewar & Malpua", type: "sweets", neighborhood: "Bhimganj Mandi" },
-  "siddharth": { photo: "/slides/3.jpg", badge: "🍯 Gulab Jamun & Dal Moth", type: "sweets", neighborhood: "Talwandi" },
-  "jain-kachori": { photo: "/slides/1.jpg", badge: "🥟 Morning Breakfast Hotspot", type: "kachori", neighborhood: "Dadabari" },
-  "krishna-namkeens": { photo: "/slides/2.jpg", badge: "🥨 Crunchy Falahari Mixture", type: "namkeen", neighborhood: "Keshavpura" },
-  "shree-kota": { photo: "/slides/3.jpg", badge: "🍯 Rasgulla & Mawa Peda", type: "sweets", neighborhood: "Station Road" },
-  "dev-kadhi": { photo: "/slides/1.jpg", badge: "🥟 Signature Kadhi Kachori Thali", type: "kachori", neighborhood: "Mahaveer Nagar I" },
-};
-
-// Enrich shops with high-resolution imagery and specialty tags
-const ENRICHED_SHOPS = SHOPS.map((s) => {
-  const meta = SHOP_METADATA[s.id] || {};
-  return {
-    ...s,
-    photo: s.photo || meta.photo || "/slides/1.jpg",
-    badge: meta.badge || "Heritage Snack Counter",
-    type: meta.type || "namkeen",
-    neighborhood: meta.neighborhood || s.location,
-  };
-});
 
 const INDIAN_STATES = [
   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Delhi", "Jammu & Kashmir", "Ladakh", "Puducherry", "Chandigarh", "Andaman & Nicobar Islands", "Dadra & Nagar Haveli and Daman & Diu", "Lakshadweep",
@@ -832,7 +221,21 @@ function LoginView({ pendingAction, onBack, onRequestOtp, onVerifyOtp, onSignedI
 }
 
 /* ---------- Customer Order Tracking Panel ---------- */
-function MyOrdersPanel({ user, orders, loading, error, onRefresh, onBack, onShop, onReorder }) {
+function getCustomerStatusMeta(o) {
+  const payStatus = o.paymentStatus || (o.payment === "upi_manual" ? "PENDING_PAYMENT" : o.payment === "cod" ? "DUE_ON_DELIVERY" : "PAID");
+  const st = o.status || "received";
+  if (st === "cancelled") return { label: "Cancelled", bg: "#FBEAE7", color: "#8A2A2A", progress: 0 };
+  if (payStatus === "PENDING_PAYMENT") return { label: "Pending Payment", bg: "#FDF3DD", color: "#8A5D10", progress: 10 };
+  if (payStatus === "VERIFICATION_PENDING") return { label: "Verification Pending", bg: "#EFEAFE", color: "#5B21B6", progress: 25 };
+  if (payStatus === "PAYMENT_REJECTED") return { label: "Payment Rejected", bg: "#FBEAE7", color: "#8A2A2A", progress: 15 };
+  if (st === "delivered") return { label: "✓ Delivered", bg: "#EAF3EA", color: "#2B6B2B", progress: 100 };
+  if (st === "dispatched") return { label: "Dispatched", bg: "#EFEAFE", color: "#5B21B6", progress: 72 };
+  if (st === "preparing") return { label: "Preparing", bg: "#E0F2FE", color: "#0369A1", progress: 48 };
+  if (st === "PAID") return { label: "✓ Paid — Ready to Pack", bg: "#EAF3EA", color: "#2B6B2B", progress: 35 };
+  return { label: "Order Received & Packing", bg: "#FDF3DD", color: "#8A5D10", progress: 35 };
+}
+
+function MyOrdersPanel({ user, orders, loading, error, onRefresh, onBack, onShop, onReorder, onPayUpi, onViewInvoice }) {
   const [expandedId, setExpandedId] = useState(null);
 
   return (
@@ -853,6 +256,12 @@ function MyOrdersPanel({ user, orders, loading, error, onRefresh, onBack, onShop
           <RefreshCw size={14} className={loading ? "spin" : ""} /> Refresh
         </button>
       </div>
+
+      {error && (
+        <div style={{ background: "#FBEAE7", border: "1px solid #B0402F", borderRadius: 6, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#8A2A2A" }}>
+          {error}
+        </div>
+      )}
 
       {loading && orders.length === 0 ? (
         <div style={{ textAlign: "center", padding: "40px", color: "#7A5A50" }}>Loading your orders…</div>
@@ -876,52 +285,93 @@ function MyOrdersPanel({ user, orders, loading, error, onRefresh, onBack, onShop
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {orders.map((o) => {
             const isExp = expandedId === o.id;
+            const meta = getCustomerStatusMeta(o);
+            const payStatus = o.paymentStatus || (o.payment === "upi_manual" ? "PENDING_PAYMENT" : o.payment === "cod" ? "DUE_ON_DELIVERY" : "PAID");
+            const isUpi = o.payment === "upi_manual";
+            const isPaid = payStatus === "PAID";
             const isDelivered = o.status === "delivered";
+            const isDispatched = o.status === "dispatched" || isDelivered;
+            const isPacking = o.status === "preparing" || isDispatched || isPaid || o.status === "received";
+            const rejectionReason = o.rejectionReason || o.paymentDetails?.rejectionReason || null;
 
             return (
               <div key={o.id} style={{ background: "#FFFDF9", border: "1.5px solid #DFC79B", borderRadius: 8, padding: "20px 22px", boxShadow: "0 2px 12px rgba(94, 26, 32, 0.05)" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                       <span className="disp" style={{ fontWeight: 700, fontSize: 18, color: "#5E1A20" }}>{o.id}</span>
                       <span style={{
-                        fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em",
-                        background: isDelivered ? "#EAF3EA" : "#FDF3DD",
-                        color: isDelivered ? "#2B6B2B" : "#8A5D10",
-                        padding: "3px 10px", borderRadius: 20,
+                        fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em",
+                        background: meta.bg, color: meta.color, padding: "3px 10px", borderRadius: 20,
                       }}>
-                        {isDelivered ? "✓ Delivered" : "● Order Received & Packing"}
+                        {meta.label}
+                      </span>
+                      <span style={{ fontSize: 11.5, fontWeight: 700, color: "#7A5A50", background: "#FBF7EE", border: "1px solid #EADBC3", padding: "2px 8px", borderRadius: 4 }}>
+                        Payment: {payStatus}
                       </span>
                     </div>
                     <div style={{ fontSize: 13, color: "#7A5A50", marginTop: 4 }}>
                       Placed on {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                      {o.paymentDetails?.utr ? ` · UTR ${o.paymentDetails.utr}` : ""}
                     </div>
                   </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                    <div style={{ textAlign: "right" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <div style={{ textAlign: "right", marginRight: 4 }}>
                       <div style={{ fontWeight: 700, fontSize: 18, color: "#2B1210" }}>{currency(o.total)}</div>
-                      <div style={{ fontSize: 12, color: "#7A5A50", textTransform: "capitalize" }}>{o.items?.length || 0} items</div>
+                      <div style={{ fontSize: 12, color: "#7A5A50" }}>{o.items?.length || 0} items</div>
                     </div>
+                    {isUpi && (payStatus === "PENDING_PAYMENT" || payStatus === "PAYMENT_REJECTED") && onPayUpi && (
+                      <button
+                        onClick={() => onPayUpi(o)}
+                        style={{ background: "#1F5C63", border: "none", borderRadius: 4, padding: "8px 14px", fontSize: 12.5, fontWeight: 700, color: "#FFF", cursor: "pointer" }}
+                      >
+                        {payStatus === "PAYMENT_REJECTED" ? "Resubmit UTR" : "Pay via UPI"}
+                      </button>
+                    )}
+                    {isUpi && payStatus === "VERIFICATION_PENDING" && onPayUpi && (
+                      <button
+                        onClick={() => onPayUpi(o)}
+                        style={{ background: "#EFEAFE", border: "1px solid #8B5CF6", borderRadius: 4, padding: "8px 12px", fontSize: 12.5, fontWeight: 700, color: "#5B21B6", cursor: "pointer" }}
+                      >
+                        Payment Status
+                      </button>
+                    )}
+                    {isPaid && onViewInvoice && (
+                      <button
+                        onClick={() => onViewInvoice(o.id)}
+                        style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "#EAF3EA", border: "1px solid #2B6B2B", borderRadius: 4, padding: "8px 12px", fontSize: 12.5, fontWeight: 700, color: "#2B6B2B", cursor: "pointer" }}
+                      >
+                        <FileText size={13} /> Invoice
+                      </button>
+                    )}
                     <button
                       onClick={() => setExpandedId(isExp ? null : o.id)}
                       style={{ background: "#F4E8D0", border: "1px solid #DFC79B", borderRadius: 4, padding: "8px 14px", fontSize: 13, fontWeight: 700, color: "#5E1A20", cursor: "pointer" }}
                     >
-                      {isExp ? "Hide" : "Track & Details"}
+                      {isExp ? "Hide" : "Details"}
                     </button>
                   </div>
                 </div>
+
+                {payStatus === "PAYMENT_REJECTED" && rejectionReason && (
+                  <div style={{ marginTop: 12, background: "#FBEAE7", border: "1px solid #B0402F", borderRadius: 6, padding: "10px 14px", fontSize: 13, color: "#8A2A2A", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "space-between" }}>
+                    <div>
+                      <strong>Payment Rejected:</strong> {rejectionReason}
+                    </div>
+                  </div>
+                )}
 
                 {/* 4-Stage Visual Progress Bar */}
                 <div style={{ marginTop: 18, paddingTop: 16, borderTop: "1px solid #EADBC3" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", position: "relative", marginBottom: 8 }}>
                     <div style={{ position: "absolute", top: 10, left: 16, right: 16, height: 3, background: "#EADBC3", zIndex: 1 }}>
-                      <div style={{ height: "100%", background: "#5E1A20", width: isDelivered ? "100%" : "35%", transition: "width 0.4s ease" }} />
+                      <div style={{ height: "100%", background: "#5E1A20", width: `${meta.progress}%`, transition: "width 0.4s ease" }} />
                     </div>
                     {[
-                      { label: "Confirmed", done: true },
-                      { label: "Kitchen Packing", done: true },
-                      { label: "Express Dispatch", done: isDelivered },
+                      { label: "Order Placed", done: true },
+                      { label: "Paid / Confirmed", done: isPaid || (!isUpi && o.status !== "cancelled") },
+                      { label: "Packing / Shipped", done: isDispatched || (isPacking && o.status === "preparing") },
                       { label: "Delivered", done: isDelivered },
                     ].map((step, idx) => (
                       <div key={idx} style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
@@ -935,7 +385,7 @@ function MyOrdersPanel({ user, orders, loading, error, onRefresh, onBack, onShop
                         }}>
                           {step.done ? "✓" : idx + 1}
                         </div>
-                        <span style={{ fontSize: 11, fontWeight: 600, color: step.done ? "#5E1A20" : "#7A5A50" }}>
+                        <span style={{ fontSize: 11, fontWeight: 600, color: step.done ? "#5E1A20" : "#7A5A50", textAlign: "center" }}>
                           {step.label}
                         </span>
                       </div>
@@ -944,12 +394,12 @@ function MyOrdersPanel({ user, orders, loading, error, onRefresh, onBack, onShop
                 </div>
 
                 {isExp && (
-                  <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px dashed #DFC79B", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18, fontSize: 13.5 }}>
+                  <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px dashed #DFC79B", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 18, fontSize: 13.5 }}>
                     <div>
                       <div style={{ fontWeight: 700, color: "#5E1A20", marginBottom: 6 }}>Snacks in this Parcel:</div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         {(o.items || []).map((it, idx) => (
-                          <div key={idx} style={{ display: "flex", justifyContent: "space-between" }}>
+                          <div key={idx} style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                             <span>{it.name} × {it.qty} <span style={{ color: "#7A5A50" }}>({it.shopName})</span></span>
                             <span style={{ fontWeight: 600 }}>{currency((it.price || 0) * (it.qty || 0))}</span>
                           </div>
@@ -1053,8 +503,8 @@ function FeaturedSnacks({ onQuickAdd }) {
     },
     {
       name: "Mawa Kachori",
-      shopId: "jai-jinendra",
-      shopName: "Jai Jinendra Sweets",
+      shopId: "jai-ambe",
+      shopName: "Jai Ambe Namkeen & Kachori",
       unit: "1 pc",
       price: 65,
       badge: "🍯 Pure Desi Ghee",
@@ -1062,7 +512,7 @@ function FeaturedSnacks({ onQuickAdd }) {
       img: "/slides/3.jpg",
     },
     {
-      name: "Kota Dal Moth",
+      name: "Dal Moth",
       shopId: "jodhpur-namkeen",
       shopName: "Jodhpur Namkeen",
       unit: "250g",
@@ -1245,7 +695,7 @@ function FAQSection() {
 
 /* ---------- Main KotaSwaad Application ---------- */
 export default function KotaSwaad() {
-  const [view, setView] = useState("home"); // home | shop | cart | checkout | confirm | login | orders
+  const [view, setView] = useState("home"); // home | shop | cart | checkout | upi_pay | confirm | login | orders
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [sortBy, setSortBy] = useState("recommended");
@@ -1253,8 +703,12 @@ export default function KotaSwaad() {
   const [cart, setCart] = useState({});
   const [deliveryMode, setDeliveryMode] = useState("national");
   const [nationalSpeed, setNationalSpeed] = useState("standard");
-  const [payment, setPayment] = useState("online");
+  const [payment, setPayment] = useState("upi_manual");
   const [onlineEnabled, setOnlineEnabled] = useState(null);
+  const [manualUpiEnabled, setManualUpiEnabled] = useState(null);
+  const [upiConfig, setUpiConfig] = useState({ upiId: "", payeeName: "KotaSwaad" });
+  const [activeUpiOrder, setActiveUpiOrder] = useState(null);
+  const [invoiceOrderId, setInvoiceOrderId] = useState(null);
   const [paying, setPaying] = useState(false);
   const [orderId, setOrderId] = useState(null);
   const [lastPayment, setLastPayment] = useState(null);
@@ -1320,7 +774,7 @@ export default function KotaSwaad() {
   const cartTotal = useMemo(() => cartItems.reduce((acc, it) => acc + it.qty * it.price, 0), [cartItems]);
 
   const deliveryFee = useMemo(() => {
-    return nationalSpeed === "express" ? 249 : 129;
+    return nationalSpeed === "express" ? DELIVERY_FEES.express : DELIVERY_FEES.standard;
   }, [nationalSpeed]);
 
   const firstOrderDiscount = useMemo(() => {
@@ -1331,7 +785,7 @@ export default function KotaSwaad() {
     return Math.max(0, cartTotal - firstOrderDiscount + deliveryFee);
   }, [cartTotal, firstOrderDiscount, deliveryFee]);
 
-  const COD_LIMIT = 500;
+  const COD_LIMIT = CATALOG_COD_LIMIT;
   const codAdvance = useMemo(() => {
     return payment === "cod" ? Math.round(grandTotal * 0.3) : 0;
   }, [payment, grandTotal]);
@@ -1365,10 +819,21 @@ export default function KotaSwaad() {
       try {
         const res = await fetch("/api/payments/status");
         const data = await res.json();
-        setOnlineEnabled(!!data.onlinePaymentEnabled);
-        if (!data.onlinePaymentEnabled) setPayment("cod");
+        const isOnline = !!data.onlinePaymentEnabled;
+        const isUpi = !!data.manualUpiEnabled;
+        setOnlineEnabled(isOnline);
+        setManualUpiEnabled(isUpi);
+        if (isUpi) {
+          setUpiConfig({ upiId: data.upiId || "", payeeName: data.payeeName || "KotaSwaad" });
+          setPayment("upi_manual");
+        } else if (isOnline) {
+          setPayment("online");
+        } else {
+          setPayment("cod");
+        }
       } catch {
         setOnlineEnabled(false);
+        setManualUpiEnabled(false);
         setPayment("cod");
       }
     })();
@@ -1555,29 +1020,81 @@ export default function KotaSwaad() {
       return;
     }
 
-    if (payment !== "online") {
-      const id = "KS" + Math.floor(100000 + Math.random() * 900000);
-      const record = {
-        ...buildOrderDraft(),
-        id,
-        total: grandTotal,
-        codAdvance,
-        codDueOnDelivery,
-        payment,
-        status: "received",
-        createdAt: Date.now(),
-        customerEmail: user?.email || address.email || null,
-      };
+    if (payment === "upi_manual") {
+      if (!manualUpiEnabled) {
+        setToast("Manual UPI payment is not configured right now.");
+        return;
+      }
+      if (!user) {
+        setPendingAction("checkout");
+        setView("login");
+        setToast("Please sign in with your email to pay via UPI.");
+        return;
+      }
+      setPaying(true);
       try {
-        await fetch("/api/orders", {
+        const res = await fetch("/api/orders", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(record),
+          body: JSON.stringify({
+            items: cartItems.map((i) => ({ shopId: i.shopId, name: i.name, qty: i.qty })),
+            nationalSpeed,
+            deliveryMode,
+            payment: "upi_manual",
+            address: { ...address },
+          }),
         });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          setUser(false);
+          setPendingAction("checkout");
+          setView("login");
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || "Could not create order. Please try again.");
+        setIsFirstOrder(false);
+        if (address.isDefault) {
+          try { localStorage.setItem("ks_default_address", JSON.stringify({ ...address })); } catch {}
+        }
+        setCart({});
+        setActiveUpiOrder(data);
+        setOrderId(data.id);
+        setView("upi_pay");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
-        console.error("Could not save order", err);
+        setToast(err.message);
+        window.clearTimeout(window.__toastTimer);
+        window.__toastTimer = window.setTimeout(() => setToast(null), 3500);
+      } finally {
+        setPaying(false);
       }
-      finishOrder(record);
+      return;
+    }
+
+    if (payment !== "online") {
+      setPaying(true);
+      try {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: cartItems.map((i) => ({ shopId: i.shopId, name: i.name, qty: i.qty })),
+            nationalSpeed,
+            deliveryMode,
+            payment: "cod",
+            address: { ...address },
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Could not place order. Please try again.");
+        finishOrder(data);
+      } catch (err) {
+        setToast(err.message);
+        window.clearTimeout(window.__toastTimer);
+        window.__toastTimer = window.setTimeout(() => setToast(null), 3500);
+      } finally {
+        setPaying(false);
+      }
       return;
     }
 
@@ -2463,6 +1980,33 @@ export default function KotaSwaad() {
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <label
                   style={{
+                    border: `2px solid ${payment === "upi_manual" ? "#5E1A20" : "#DFC79B"}`,
+                    borderRadius: 6, padding: "14px 16px", cursor: manualUpiEnabled === false ? "not-allowed" : "pointer",
+                    background: payment === "upi_manual" ? "#FBF7EE" : "#FFFDF9",
+                    opacity: manualUpiEnabled === false ? 0.6 : 1,
+                    display: "flex", flexDirection: "column", gap: 4,
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <input type="radio" name="payment" checked={payment === "upi_manual"} disabled={manualUpiEnabled === false} onChange={() => setPayment("upi_manual")} />
+                      <Smartphone size={16} color="#1F5C63" />
+                      <span style={{ fontWeight: 700, fontSize: 14.5 }}>Pay via UPI</span>
+                    </div>
+                    {manualUpiEnabled ? (
+                      <span style={{ fontSize: 11.5, background: "rgba(31,92,99,0.12)", color: "#1F5C63", border: "1px solid rgba(31,92,99,0.3)", padding: "2px 8px", borderRadius: 4, fontWeight: 700 }}>QR &amp; Any UPI App</span>
+                    ) : (
+                      <span style={{ fontSize: 11.5, background: "rgba(245,158,11,0.15)", color: "#B45309", border: "1px solid rgba(245,158,11,0.3)", padding: "2px 8px", borderRadius: 4, fontWeight: 700 }}>Unavailable</span>
+                    )}
+                  </div>
+                  <div style={{ fontSize: 12.5, color: "#7A5A50", marginLeft: 24 }}>
+                    Scan QR or open GPay / PhonePe / Paytm / BHIM, then submit your 12-digit UTR number for quick verification.
+                    {!user && <strong style={{ display: "block", color: "#5E1A20", marginTop: 3 }}>Sign in with email required for UPI orders.</strong>}
+                  </div>
+                </label>
+
+                <label
+                  style={{
                     border: `2px solid ${payment === "online" ? "#5E1A20" : "#DFC79B"}`,
                     borderRadius: 6, padding: "14px 16px", cursor: "pointer",
                     background: payment === "online" ? "#FBF7EE" : "#FFFDF9",
@@ -2525,10 +2069,38 @@ export default function KotaSwaad() {
                   boxShadow: "0 6px 20px rgba(94, 26, 32, 0.25)",
                 }}
               >
-                {paying ? "Connecting to Payment Gateway…" : payment === "online" ? `Pay ${currency(grandTotal)} & Confirm Order` : `Confirm COD Order (${currency(grandTotal)})`}
+                {paying
+                  ? "Creating Order…"
+                  : payment === "upi_manual"
+                  ? `Pay ${currency(grandTotal)} via UPI →`
+                  : payment === "online"
+                  ? `Pay ${currency(grandTotal)} & Confirm Order`
+                  : `Confirm COD Order (${currency(grandTotal)})`}
               </button>
             </div>
           </section>
+        )}
+
+        {/* ==================== MANUAL UPI PAYMENT VIEW ==================== */}
+        {view === "upi_pay" && activeUpiOrder && (
+          <UpiPaymentPage
+            order={activeUpiOrder}
+            upiConfig={upiConfig}
+            onOrderUpdated={(updated) => {
+              setActiveUpiOrder(updated);
+              setMyOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+            }}
+            onBackToOrders={() => {
+              if (user) {
+                setView("orders");
+                loadMyOrders();
+              } else {
+                setPendingAction("orders");
+                setView("login");
+              }
+            }}
+            onViewInvoice={(id) => setInvoiceOrderId(id)}
+          />
         )}
 
         {/* ==================== ORDER CONFIRMATION VIEW ==================== */}
@@ -2624,6 +2196,12 @@ export default function KotaSwaad() {
             onBack={() => setView("home")}
             onShop={() => setView("home")}
             onReorder={handleReorder}
+            onPayUpi={(order) => {
+              setActiveUpiOrder(order);
+              setView("upi_pay");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onViewInvoice={(id) => setInvoiceOrderId(id)}
           />
         )}
 
@@ -2681,6 +2259,11 @@ export default function KotaSwaad() {
           <span>100% Pure Vegetarian · Food-Grade Packaging</span>
         </div>
       </footer>
+
+      {/* ---------- INVOICE MODAL (PAID ONLY) ---------- */}
+      {invoiceOrderId && (
+        <InvoiceModal orderId={invoiceOrderId} onClose={() => setInvoiceOrderId(null)} />
+      )}
 
       {/* ---------- TOAST NOTIFICATION ---------- */}
       {toast && (

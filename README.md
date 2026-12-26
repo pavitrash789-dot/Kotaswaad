@@ -26,10 +26,11 @@ cp .env.example .env
 Edit `.env` and configure:
 
 - `ADMIN_USERNAME` and `ADMIN_PASSWORD` (required for the admin portal)
+- **Manual UPI payments:** `UPI_ID` and `PAYEE_NAME` (enables QR + deep-link UPI checkout with UTR verification)
 - Email delivery (for OTP sign-in and order confirmations):
   - **SMTP** (`SMTP_USER`, `SMTP_PASS`, and optionally `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`), or
   - **Resend** (`RESEND_API_KEY`, `OTP_FROM`)
-- Optional **Razorpay** keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) for online payments; if empty, only Cash on Delivery is enabled.
+- Optional **Razorpay** keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) for online gateway payments; if empty, Razorpay stays disabled.
 
 ## Running
 
