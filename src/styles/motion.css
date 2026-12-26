@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Kota Swaad — Lehariya Motion Primitives (Stage 1)
+   Zero-dependency CSS keyframes. Fully disabled for prefers-reduced-motion.
+   ========================================================================== */
+
+@keyframes ksHeroDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-4deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes ksSnackFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(1.8deg); }
+}
+
+@keyframes ksCartBounce {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.22); }
+  65%  { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ksMarquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes ksWaveSlide {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.ks-hero-drop {
+  animation: ksHeroDrop 720ms var(--ks-ease-bounce) both;
+}
+
+.ks-snack-float {
+  animation: ksSnackFloat 4.6s ease-in-out infinite;
+}
+
+.ks-snack-float-slow {
+  animation: ksSnackFloat 6.2s ease-in-out 0.6s infinite;
+}
+
+.ks-cart-bounce {
+  animation: ksCartBounce 380ms var(--ks-ease-bounce);
+}
+
+/* Hover tilt only on devices with a fine pointer (desktop/trackpad) */
+@media (hover: hover) and (pointer: fine) {
+  .ks-card-tilt {
+    transition: transform 240ms var(--ks-ease-out);
+  }
+  .ks-card-tilt:hover {
+    transform: translateY(-6px) rotate(-1.2deg);
+  }
+  .ks-card-tilt:nth-child(even):hover {
+    transform: translateY(-6px) rotate(1.2deg);
+  }
+}
+
+/* One-time Scroll Reveal */
+.ks-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 560ms var(--ks-ease-out), transform 560ms var(--ks-ease-out);
+}
+
+.ks-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Moving Text Band (Wave Marquee) */
+.ks-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.ks-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  animation: ksMarquee 24s linear infinite;
+  will-change: transform;
+}
+
+.ks-marquee:hover .ks-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Lehariya Wave Loader */
+.ks-wave-loader {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 88px;
+  height: 24px;
+}
+
+.ks-wave-loader-track {
+  display: flex;
+  width: 200%;
+  animation: ksWaveSlide 1.4s linear infinite;
+}
+
+/* Respect user motion preferences completely */
+@media (prefers-reduced-motion: reduce) {
+  .ks-hero-drop,
+  .ks-snack-float,
+  .ks-snack-float-slow,
+  .ks-cart-bounce,
+  .ks-marquee-track,
+  .ks-wave-loader-track {
+    animation: none !important;
+  }
+
+  .ks-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ks-card-tilt,
+  .ks-card-tilt:hover,
+  .ks-btn,
+  .ks-btn:hover,
+  .ks-btn:active {
+    transition: none !important;
+    transform: none !important;
+  }
+}

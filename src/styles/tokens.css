@@ -1,0 +1,253 @@
+/* ==========================================================================
+   Kota Swaad — Lehariya Design Tokens (Stage 1)
+   Flat colour blocking · Baloo 2 + Mukta · Pill buttons · 28px card corners
+   CONTRAST RULE: Never put Chilli (#C8321F) text on Marigold (#FFB31A).
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --ks-marigold: #FFB31A;
+  --ks-marigold-deep: #E89B00;
+  --ks-maroon: #5E1A20;
+  --ks-maroon-deep: #3E0F14;
+  --ks-chilli: #C8321F;       /* Main buttons ONLY, white text */
+  --ks-chilli-hover: #A82616;
+  --ks-teal: #1F5C63;
+  --ks-teal-deep: #154247;
+  --ks-cream: #FFF6E5;
+  --ks-cream-dark: #F3E5C8;
+  --ks-white: #FFFFFF;
+
+  /* Derived High-Contrast Supporting Tones (WCAG AA checked) */
+  --ks-ink: #5E1A20;          /* On cream: ~10.6:1 · On marigold: ~6.1:1 */
+  --ks-ink-body: #3B1216;     /* Primary body copy on cream/white */
+  --ks-ink-muted: #703A3F;    /* Secondary text on cream: ~6.7:1 (never thin grey) */
+  --ks-on-dark: #FFF6E5;      /* Text on maroon / teal */
+  --ks-on-teal-muted: #D5E8EA;/* Secondary text on teal */
+  --ks-on-chilli: #FFFFFF;    /* Button text on chilli: ~5.4:1 */
+  --ks-border-warm: #E5CFA7;
+
+  /* Typography */
+  --ks-font-display: 'Baloo 2', system-ui, -apple-system, sans-serif;
+  --ks-font-body: 'Mukta', system-ui, -apple-system, sans-serif;
+
+  /* Fluid Type Scale */
+  --ks-text-hero: clamp(3.25rem, 8.8vw, 8.2rem);     /* 52px mobile -> ~131px desktop */
+  --ks-text-section: clamp(2.25rem, 6.2vw, 5.25rem); /* 36px mobile -> 84px desktop */
+  --ks-text-h3: clamp(1.5rem, 2.4vw, 2.25rem);
+  --ks-text-h4: clamp(1.2rem, 1.4vw, 1.5rem);
+  --ks-text-body: clamp(1rem, 0.3vw + 0.94rem, 1.125rem); /* 16px -> 18px */
+  --ks-text-sm: 0.9375rem;
+
+  /* Shape */
+  --ks-radius-pill: 9999px;
+  --ks-radius-card: 28px;
+  --ks-radius-input: 16px;
+  --ks-radius-chip: 9999px;
+
+  /* Spacing */
+  --ks-section-space: clamp(4.5rem, 8.5vw, 8rem); /* 72px mobile -> 128px desktop */
+  --ks-container: 1240px;
+  --ks-gutter: clamp(1.125rem, 3vw, 2rem);
+
+  /* Motion Curves */
+  --ks-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ks-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Browser Surface Theming */
+::selection {
+  background: var(--ks-marigold);
+  color: var(--ks-maroon);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ks-teal);
+  outline-offset: 3px;
+}
+
+/* Scoped Typography & Layout Primitives (safe to load alongside legacy views) */
+.ks-display {
+  font-family: var(--ks-font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+.ks-hero-title {
+  font-family: var(--ks-font-display);
+  font-size: var(--ks-text-hero);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: var(--ks-maroon);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.ks-section-title {
+  font-family: var(--ks-font-display);
+  font-size: var(--ks-text-section);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.ks-body {
+  font-family: var(--ks-font-body);
+  font-size: var(--ks-text-body);
+  font-weight: 500;
+  line-height: 1.55;
+  max-width: 65ch;
+}
+
+.ks-container {
+  width: 100%;
+  max-width: var(--ks-container);
+  margin-inline: auto;
+  padding-inline: var(--ks-gutter);
+  box-sizing: border-box;
+}
+
+.ks-section {
+  padding-block: var(--ks-section-space);
+}
+
+.ks-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flat Pill Button Primitive */
+.ks-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--ks-radius-pill);
+  border: 2.5px solid transparent;
+  font-family: var(--ks-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 180ms var(--ks-ease-out), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.ks-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ks-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ks-btn-lg {
+  min-height: 58px;
+  padding: 0.95rem 2.35rem;
+  font-size: 1.2rem;
+}
+
+.ks-btn-sm {
+  min-height: 40px;
+  padding: 0.5rem 1.2rem;
+  font-size: 0.95rem;
+}
+
+.ks-btn-primary {
+  background: var(--ks-chilli);
+  color: var(--ks-on-chilli);
+}
+
+.ks-btn-primary:hover:not(:disabled) {
+  background: var(--ks-chilli-hover);
+  transform: translateY(-2px);
+}
+
+.ks-btn-secondary {
+  background: var(--ks-maroon);
+  color: var(--ks-cream);
+}
+
+.ks-btn-secondary:hover:not(:disabled) {
+  background: var(--ks-maroon-deep);
+  transform: translateY(-2px);
+}
+
+.ks-btn-teal {
+  background: var(--ks-teal);
+  color: var(--ks-white);
+}
+
+.ks-btn-teal:hover:not(:disabled) {
+  background: var(--ks-teal-deep);
+  transform: translateY(-2px);
+}
+
+.ks-btn-outline {
+  background: transparent;
+  color: var(--ks-maroon);
+  border-color: var(--ks-maroon);
+}
+
+.ks-btn-outline:hover:not(:disabled) {
+  background: var(--ks-maroon);
+  color: var(--ks-cream);
+}
+
+.ks-btn-outline-light {
+  background: transparent;
+  color: var(--ks-cream);
+  border-color: var(--ks-cream);
+}
+
+.ks-btn-outline-light:hover:not(:disabled) {
+  background: var(--ks-cream);
+  color: var(--ks-maroon);
+}
+
+.ks-btn-ghost {
+  background: transparent;
+  color: var(--ks-maroon);
+  padding-inline: 0.75rem;
+}
+
+.ks-btn-ghost:hover:not(:disabled) {
+  background: rgba(94, 26, 32, 0.08);
+}
+
+/* Flat Color-Block Card Primitive (28px corners) */
+.ks-card {
+  border-radius: var(--ks-radius-card);
+  padding: 1.5rem;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+.ks-card--marigold { background: var(--ks-marigold); color: var(--ks-maroon); }
+.ks-card--teal     { background: var(--ks-teal);     color: var(--ks-white); }
+.ks-card--maroon   { background: var(--ks-maroon);   color: var(--ks-cream); }
+.ks-card--cream    { background: var(--ks-cream);    color: var(--ks-maroon); border: 2px solid var(--ks-border-warm); }
+.ks-card--white    { background: var(--ks-white);    color: var(--ks-maroon); border: 2px solid var(--ks-border-warm); }
+
+/* Lehariya Wave Divider */
+.ks-wave {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.ks-wave svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
