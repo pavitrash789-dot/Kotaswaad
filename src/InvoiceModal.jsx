@@ -165,8 +165,8 @@ export default function InvoiceModal({ orderId, onClose }) {
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginBottom: 18 }}>
-              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: 14 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20, marginBottom: 20, paddingBottom: 18, borderBottom: "1.5px solid var(--ks-border-warm)" }}>
+              <div>
                 <div className="ks-display" style={{ fontSize: "0.95rem", color: "var(--ks-maroon)", marginBottom: 4 }}>Billed to</div>
                 <div style={{ fontWeight: 700 }}>{invoice.customer?.name}</div>
                 <div style={{ fontSize: "0.88rem", color: "var(--ks-ink-body)", lineHeight: 1.5 }}>
@@ -177,7 +177,7 @@ export default function InvoiceModal({ orderId, onClose }) {
                 </div>
               </div>
 
-              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: 14 }}>
+              <div>
                 <div className="ks-display" style={{ fontSize: "0.95rem", color: "var(--ks-maroon)", marginBottom: 4 }}>Payment details</div>
                 <div style={{ fontSize: "0.88rem", lineHeight: 1.6 }}>
                   Method: <strong>{invoice.payment?.methodDetails}</strong><br />
@@ -237,7 +237,7 @@ export default function InvoiceModal({ orderId, onClose }) {
             </div>
 
             <div style={{ marginTop: 22, paddingTop: 12, borderTop: "2px dashed var(--ks-border-warm)", fontSize: "0.8rem", color: "var(--ks-ink-muted)", textAlign: "center" }}>
-              Computer-generated invoice issued after payment verification · Kota Swaad
+              Computer-generated invoice issued after payment verification by Kota Swaad
             </div>
           </div>
         )}

@@ -139,7 +139,7 @@ export default function MyOrdersView({
                 </div>
 
                 {payStatus === "PAYMENT_REJECTED" && rejectionReason && (
-                  <div style={{ marginTop: 14, background: "#FCE8E6", border: "2px solid var(--ks-chilli)", borderRadius: 14, padding: "12px 14px", color: "#7F1D1D", fontSize: "0.95rem" }}>
+                  <div style={{ marginTop: 14, background: "#FCE8E6", borderRadius: 12, padding: "12px 14px", color: "#7F1D1D", fontSize: "0.95rem" }}>
                     <strong>Payment Rejected:</strong> {rejectionReason}
                   </div>
                 )}

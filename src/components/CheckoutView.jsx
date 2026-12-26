@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, MapPin, Smartphone, Mail, ArrowRight } from "lucide-react";
+import { ArrowLeft, MapPin, Smartphone, Mail } from "lucide-react";
 import Button from "./ui/Button.jsx";
 
 const fieldStyle = {
@@ -70,9 +70,9 @@ export default function CheckoutView({
         </div>
       )}
 
-      {/* Address Form */}
-      <div className="ks-card ks-card--white" style={{ border: "2.5px solid var(--ks-maroon)", marginBottom: 22, padding: "24px 22px" }}>
-        <h2 className="ks-display" style={{ fontSize: "1.35rem", color: "var(--ks-maroon)", margin: "0 0 16px", display: "flex", alignItems: "center", gap: 8 }}>
+      {/* Address Form (open section with top rule, no outer card box) */}
+      <div style={{ borderTop: "2.5px solid var(--ks-maroon)", paddingTop: "24px", paddingBottom: "28px" }}>
+        <h2 className="ks-display" style={{ fontSize: "1.45rem", color: "var(--ks-maroon)", margin: "0 0 18px", display: "flex", alignItems: "center", gap: 8 }}>
           <MapPin size={19} strokeWidth={2.5} /> Delivery address
         </h2>
 
@@ -181,9 +181,9 @@ export default function CheckoutView({
         </div>
       </div>
 
-      {/* Payment Method */}
-      <div className="ks-card ks-card--white" style={{ border: "2.5px solid var(--ks-maroon)", marginBottom: 22, padding: "24px 22px" }}>
-        <h2 className="ks-display" style={{ fontSize: "1.35rem", color: "var(--ks-maroon)", margin: "0 0 14px" }}>
+      {/* Payment Method (open section with top rule, no nested card-inside-card) */}
+      <div style={{ borderTop: "2.5px solid var(--ks-maroon)", paddingTop: "24px", paddingBottom: "28px" }}>
+        <h2 className="ks-display" style={{ fontSize: "1.45rem", color: "var(--ks-maroon)", margin: "0 0 16px" }}>
           Payment method
         </h2>
 
@@ -264,23 +264,20 @@ export default function CheckoutView({
         </div>
       </div>
 
-      {/* Final CTA */}
-      <div className="ks-card ks-card--white" style={{ border: "2.5px solid var(--ks-maroon)", padding: "22px 24px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 }}>
-          <span style={{ fontSize: "1rem", fontWeight: 600, color: "var(--ks-ink-muted)" }}>Total to pay</span>
-          <span className="ks-display ks-tabular" style={{ fontSize: "2rem", color: "var(--ks-maroon)" }}>{currency(grandTotal)}</span>
+      {/* Final CTA (open bottom summary row) */}
+      <div style={{ borderTop: "2.5px solid var(--ks-maroon)", paddingTop: "22px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 18 }}>
+          <span style={{ fontSize: "1.05rem", fontWeight: 600, color: "var(--ks-ink-muted)" }}>Total to pay</span>
+          <span className="ks-display ks-tabular" style={{ fontSize: "2.15rem", color: "var(--ks-maroon)" }}>{currency(grandTotal)}</span>
         </div>
         <Button variant="primary" size="lg" disabled={paying} onClick={onPlaceOrder} style={{ width: "100%" }}>
-          <span>
-            {paying
-              ? "Creating order…"
-              : payment === "upi_manual"
-              ? `Pay ${currency(grandTotal)} via UPI`
-              : payment === "online"
-              ? `Pay ${currency(grandTotal)}`
-              : `Confirm COD Order (${currency(grandTotal)})`}
-          </span>
-          {!paying && <ArrowRight size={20} strokeWidth={2.8} />}
+          {paying
+            ? "Creating order…"
+            : payment === "upi_manual"
+            ? `Pay ${currency(grandTotal)} via UPI`
+            : payment === "online"
+            ? `Pay ${currency(grandTotal)}`
+            : `Confirm COD Order (${currency(grandTotal)})`}
         </Button>
       </div>
 

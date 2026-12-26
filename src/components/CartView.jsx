@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, Plus, Minus, Trash2, ArrowRight } from "lucide-react";
+import { ArrowLeft, Plus, Minus, Trash2 } from "lucide-react";
 import Button from "./ui/Button.jsx";
 import SnackIcon from "./icons/SnackArt.jsx";
 
@@ -55,8 +55,8 @@ export default function CartView({
         </div>
       ) : (
         <>
-          {/* Items */}
-          <div className="ks-card ks-card--white" style={{ border: "2.5px solid var(--ks-maroon)", marginBottom: 14, padding: "12px 18px" }}>
+          {/* Items (open ruled list, no outer card box) */}
+          <div style={{ borderTop: "2.5px solid var(--ks-maroon)", borderBottom: "2.5px solid var(--ks-maroon)", marginBottom: 22 }}>
             {cartItems.map((item, idx) => {
               const key = `${item.shopId}::${item.name}`;
               return (
@@ -68,8 +68,8 @@ export default function CartView({
                     justifyContent: "space-between",
                     gap: 10,
                     flexWrap: "wrap",
-                    paddingBlock: 10,
-                    borderTop: idx === 0 ? "none" : "1.5px solid var(--ks-cream-dark)",
+                    paddingBlock: 14,
+                    borderTop: idx === 0 ? "none" : "1.5px solid var(--ks-border-warm)",
                   }}
                 >
                   <div style={{ minWidth: 150, flex: 1 }}>
@@ -137,8 +137,8 @@ export default function CartView({
             </div>
           </div>
 
-          {/* Totals */}
-          <div className="ks-card ks-card--cream" style={{ border: "2.5px solid var(--ks-maroon)", marginBottom: 16, padding: "14px 18px", fontSize: "0.98rem" }}>
+          {/* Totals (open summary tinted well, no nested card border) */}
+          <div style={{ background: "var(--ks-cream-dark)", borderRadius: "18px", marginBottom: 18, padding: "18px 20px", fontSize: "0.98rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
               <span style={{ color: "var(--ks-ink-muted)" }}>Subtotal ({cartCount})</span>
               <span className="ks-tabular" style={{ fontWeight: 600 }}>{currency(cartTotal)}</span>
@@ -160,8 +160,7 @@ export default function CartView({
           </div>
 
           <Button variant="primary" size="lg" onClick={onCheckout} style={{ width: "100%" }}>
-            <span>Checkout · {currency(grandTotal)}</span>
-            <ArrowRight size={20} strokeWidth={2.8} />
+            Checkout ({currency(grandTotal)})
           </Button>
         </>
       )}

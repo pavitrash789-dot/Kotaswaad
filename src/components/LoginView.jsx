@@ -86,7 +86,7 @@ export default function LoginView({ pendingAction, onBack, onRequestOtp, onVerif
         <ArrowLeft size={17} strokeWidth={2.6} /> Back to shops
       </button>
 
-      <div className="ks-card ks-card--white" style={{ border: "2.5px solid var(--ks-maroon)", padding: "32px 26px" }}>
+      <div style={{ borderTop: "2.5px solid var(--ks-maroon)", paddingTop: "32px" }}>
         <div
           style={{
             width: 56, height: 56, borderRadius: "50%", background: "var(--ks-marigold)",

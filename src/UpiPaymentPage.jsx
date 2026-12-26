@@ -297,15 +297,13 @@ export default function UpiPaymentPage({
       {canSubmit && (
         <>
           <div
-            className="ks-card ks-card--white"
             style={{
-              border: "2.5px solid var(--ks-maroon)",
-              padding: "24px",
-              marginBottom: 20,
+              paddingBlock: "24px 30px",
+              borderBottom: "2.5px solid var(--ks-maroon)",
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
-              gap: 24,
-              alignItems: "center",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gap: 28,
+              alignItems: "start",
             }}
           >
             {/* QR Code */}
@@ -342,58 +340,59 @@ export default function UpiPaymentPage({
               )}
             </div>
 
-            {/* Payee Details */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <h2 className="ks-display" style={{ fontSize: "1.35rem", color: "var(--ks-maroon)", margin: 0 }}>
+            {/* Payee Details (clean ruled key-value rows, no nested boxes) */}
+            <div>
+              <h2 className="ks-display" style={{ fontSize: "1.45rem", color: "var(--ks-maroon)", margin: "0 0 12px" }}>
                 Transfer {currency(amount)}
               </h2>
 
-              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: "10px 14px" }}>
-                <div style={{ fontSize: "0.78rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>Payee name</div>
-                <div className="ks-display" style={{ fontSize: "1.15rem", color: "var(--ks-maroon)" }}>{payeeName}</div>
-              </div>
+              <div style={{ borderTop: "2px solid var(--ks-maroon)" }}>
+                <div style={{ paddingBlock: 12, borderBottom: "1.5px solid var(--ks-border-warm)" }}>
+                  <div style={{ fontSize: "0.8rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>Payee name</div>
+                  <div className="ks-display" style={{ fontSize: "1.18rem", color: "var(--ks-maroon)" }}>{payeeName}</div>
+                </div>
 
-              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: "0.78rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>UPI ID</div>
-                  <div style={{ fontSize: "1rem", fontWeight: 700, color: "var(--ks-maroon)", fontFamily: "monospace", wordBreak: "break-all" }}>
-                    {upiId || "Not set"}
+                <div style={{ paddingBlock: 12, borderBottom: "1.5px solid var(--ks-border-warm)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: "0.8rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>UPI ID</div>
+                    <div style={{ fontSize: "1.02rem", fontWeight: 700, color: "var(--ks-maroon)", fontFamily: "monospace", wordBreak: "break-all" }}>
+                      {upiId || "Not set"}
+                    </div>
                   </div>
+                  {upiId && (
+                    <Button variant={copiedKey === "upi" ? "teal" : "secondary"} size="sm" onClick={() => copyValue(upiId, "upi")}>
+                      {copiedKey === "upi" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
+                    </Button>
+                  )}
                 </div>
-                {upiId && (
-                  <Button variant={copiedKey === "upi" ? "teal" : "secondary"} size="sm" onClick={() => copyValue(upiId, "upi")}>
-                    {copiedKey === "upi" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
+
+                <div style={{ paddingBlock: 12, borderBottom: "1.5px solid var(--ks-border-warm)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <div>
+                    <div style={{ fontSize: "0.8rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>Amount</div>
+                    <div className="ks-display ks-tabular" style={{ fontSize: "1.12rem", color: "var(--ks-maroon)" }}>{amount.toFixed(2)} INR</div>
+                  </div>
+                  <Button variant={copiedKey === "amt" ? "teal" : "outline"} size="sm" onClick={() => copyValue(amount.toFixed(2), "amt")}>
+                    {copiedKey === "amt" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
                   </Button>
-                )}
-              </div>
-
-              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <div>
-                  <div style={{ fontSize: "0.78rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>Amount</div>
-                  <div className="ks-display ks-tabular" style={{ fontSize: "1.1rem", color: "var(--ks-maroon)" }}>{amount.toFixed(2)} INR</div>
                 </div>
-                <Button variant={copiedKey === "amt" ? "teal" : "outline"} size="sm" onClick={() => copyValue(amount.toFixed(2), "amt")}>
-                  {copiedKey === "amt" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
-                </Button>
-              </div>
 
-              <div style={{ background: "var(--ks-cream)", border: "2px solid var(--ks-maroon)", borderRadius: 16, padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <div>
-                  <div style={{ fontSize: "0.78rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>Note / Order ID</div>
-                  <div className="ks-tabular" style={{ fontSize: "1rem", fontWeight: 700, color: "var(--ks-maroon)", fontFamily: "monospace" }}>{orderId}</div>
+                <div style={{ paddingBlock: 12, borderBottom: "1.5px solid var(--ks-border-warm)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <div>
+                    <div style={{ fontSize: "0.8rem", color: "var(--ks-ink-muted)", fontWeight: 700 }}>Note / Order ID</div>
+                    <div className="ks-tabular" style={{ fontSize: "1.02rem", fontWeight: 700, color: "var(--ks-maroon)", fontFamily: "monospace" }}>{orderId}</div>
+                  </div>
+                  <Button variant={copiedKey === "oid" ? "teal" : "outline"} size="sm" onClick={() => copyValue(orderId, "oid")}>
+                    {copiedKey === "oid" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
+                  </Button>
                 </div>
-                <Button variant={copiedKey === "oid" ? "teal" : "outline"} size="sm" onClick={() => copyValue(orderId, "oid")}>
-                  {copiedKey === "oid" ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
-                </Button>
               </div>
             </div>
           </div>
 
-          {/* Step 2: UTR + Optional Screenshot */}
+          {/* Step 2: UTR + Optional Screenshot (open section, no wrapper card) */}
           <form
             onSubmit={handleSubmitProof}
-            className="ks-card ks-card--white"
-            style={{ border: "2.5px solid var(--ks-maroon)", padding: "24px" }}
+            style={{ paddingTop: "28px" }}
           >
             <h2 className="ks-display" style={{ fontSize: "1.5rem", color: "var(--ks-maroon)", margin: "0 0 6px" }}>
               {paymentStatus === "PAYMENT_REJECTED" ? "Resubmit payment details" : "Submit 12-digit UTR number"}
@@ -433,7 +432,7 @@ export default function UpiPaymentPage({
 
             <div style={{ marginBottom: 20 }}>
               <span style={{ display: "block", fontSize: "0.95rem", fontWeight: 700, color: "var(--ks-maroon)", marginBottom: 8 }}>
-                Payment screenshot <span style={{ fontWeight: 500, color: "var(--ks-ink-muted)" }}>(optional · JPG/PNG · max 2 MB)</span>
+                Payment screenshot <span style={{ fontWeight: 500, color: "var(--ks-ink-muted)" }}>(optional JPG or PNG, max 2 MB)</span>
               </span>
 
               {!file ? (
